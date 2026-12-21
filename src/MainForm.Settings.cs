@@ -10,10 +10,6 @@ namespace Orbit
 {
     public partial class MainForm
     {
-        // ===== Links =====  The Support section buttons open these.
-        const string DonateUrl = "https://buymeacoffee.com/rbxmultihub";
-        const string DiscordUrl = "https://discord.gg/TCrVyjYhHr";
-
         CheckBox chkMulti;
         ComboBox cbMethod;
         CheckBox chkAutoClose, chkRefreshLaunch;
@@ -68,7 +64,7 @@ namespace Orbit
 
             chkBackgroundLight = Ui.Chk("Run lighter when minimized", S.BackgroundLight, null);
             p.Opt("Uses less CPU/RAM while minimized to the taskbar.",
-                "ON by default. While the MultiHub window is minimized, the app lowers its own process priority, releases unused memory and skips the on-screen refreshes you cannot see. The important background work keeps running at full speed: the watcher / auto-relaunch, Discord alerts, the live status message and the account screenshots. Restore the window and it goes back to normal instantly.",
+                "ON by default. While the Orbit window is minimized, the app lowers its own process priority, releases unused memory and skips the on-screen refreshes you cannot see. The important background work keeps running at full speed: the watcher / auto-relaunch, Discord alerts, the live status message and the account screenshots. Restore the window and it goes back to normal instantly.",
                 chkBackgroundLight);
             chkBackgroundLight.CheckedChanged += delegate
             {
@@ -114,7 +110,7 @@ namespace Orbit
             p.Opt("How often the status is refreshed.",
                 "Lower values show changes faster but use more requests; Roblox may rate-limit very frequent checks.",
                 Ui.Fld("Refresh every (seconds)", 190), numPresence);
-            chkCheckLogins = Ui.Chk("Check all saved logins when MultiHub starts", S.CheckLoginsAtStartup, null);
+            chkCheckLogins = Ui.Chk("Check all saved logins when Orbit starts", S.CheckLoginsAtStartup, null);
             p.Opt("Warns which accounts got signed out.",
                 "A few seconds after start-up every saved login is tested once (a short pause between accounts, so Roblox does not rate-limit you). Accounts whose login stopped working since the previous check - password changed, logged out everywhere, or locked / reset by Roblox - are listed in one popup, so you know which ones to log in with again. Accounts you were already told about only appear in the activity log.",
                 chkCheckLogins);
@@ -171,7 +167,7 @@ namespace Orbit
             p.Section("Discord alerts");
             chkWebhook = Ui.Chk("Send alerts to a Discord webhook", S.Webhook, null);
             p.Opt("Posts short messages to a channel you choose.",
-                "OFF by default. Create a webhook in your Discord server (Server settings - Integrations - Webhooks - New Webhook - Copy URL) and paste it below. MultiHub then posts short alerts to that channel. The URL is only ever sent to Discord and is stored locally; treat it like a password - anyone with it can post to that channel.",
+                "OFF by default. Create a webhook in your Discord server (Server settings - Integrations - Webhooks - New Webhook - Copy URL) and paste it below. Orbit then posts short alerts to that channel. The URL is only ever sent to Discord and is stored locally; treat it like a password - anyone with it can post to that channel.",
                 chkWebhook);
             tbWebhook = Ui.Txt(330, S.WebhookUrl);
             tbWebhook.UseSystemPasswordChar = true;
@@ -181,7 +177,7 @@ namespace Orbit
                 Ui.Btn("Send a test message", 170, delegate { SendWebhookTest(); }, ""));
             chkWebhookCrash = Ui.Chk("A client closed unexpectedly (crash / kick)", S.WebhookCrash, null);
             p.Opt("A window disappeared on its own.",
-                "Posted when a Roblox window that MultiHub launched closes without you asking - a crash, a kick, or a disconnect. Windows you close yourself are never reported.",
+                "Posted when a Roblox window that Orbit launched closes without you asking - a crash, a kick, or a disconnect. Windows you close yourself are never reported.",
                 chkWebhookCrash);
             chkWebhookRelaunch = Ui.Chk("The watcher brought a client back", S.WebhookRelaunch, null);
             p.Opt("When auto-relaunch starts an account again.",
@@ -198,7 +194,7 @@ namespace Orbit
 
             chkWebhookStatus = Ui.Chk("Log status", S.WebhookStatus, null);
             p.Opt("One live status message in the channel.",
-                "ON: MultiHub posts one message listing every running account - username (linked to its profile), uptime as a live Discord timestamp, the game it is in (linked) and average CPU / RAM since the last update - and EDITS that same message on every refresh instead of posting again. Needs the webhook above. Minimum 15 seconds.",
+                "ON: Orbit posts one message listing every running account - username (linked to its profile), uptime as a live Discord timestamp, the game it is in (linked) and average CPU / RAM since the last update - and EDITS that same message on every refresh instead of posting again. Needs the webhook above. Minimum 15 seconds.",
                 chkWebhookStatus);
             numStatusSec = Ui.Num(15, 600, Math.Max(15, Math.Min(600, S.WebhookStatusSec)), 70);
             numStatusSec.ValueChanged += delegate
@@ -219,7 +215,7 @@ namespace Orbit
 
             chkWebhookShots = Ui.Chk("Screenshot of accounts every X minutes", S.WebhookShots, null);
             p.Opt("Posts a picture of all your account windows on a timer.",
-                "OFF by default. Every X minutes MultiHub captures each running Roblox window and posts ONE image - a labelled grid of all your accounts - as a new message in the channel. Windows that are minimized (or that come back black, which GPU games sometimes do) show a small placeholder tile with the account name. Needs the webhook above.",
+                "OFF by default. Every X minutes Orbit captures each running Roblox window and posts ONE image - a labelled grid of all your accounts - as a new message in the channel. Windows that are minimized (or that come back black, which GPU games sometimes do) show a small placeholder tile with the account name. Needs the webhook above.",
                 chkWebhookShots);
             numShotsMin = Ui.Num(1, 1440, Math.Max(1, Math.Min(1440, S.WebhookShotsMin)), 70);
             p.Opt("How often a screenshot is posted.",
@@ -252,7 +248,7 @@ namespace Orbit
             p.Section("Discord bot (remote control)");
             chkBot = Ui.Chk("Let me control the farm from a Discord channel", S.DiscordBot, null);
             p.Opt("Run your whole farm from Discord - even from your phone.",
-                "OFF by default. A webhook can only send messages, so taking commands needs a bot. Create one for free in the Discord Developer Portal (New Application > Bot > Reset Token > copy), paste the token below, and invite the bot to your server with the Read Messages, Read Message History, Send Messages and Attach Files permissions. MultiHub watches ONE channel; type !help there for the full list. Commands: !status, !shot, !launch <name|all>, !stop <name|all>, !relaunch <name|all>, !cap <MB|off>. It does not need the \"Message Content\" intent. The token is only ever sent to Discord and is stored locally - treat it like a password.\n\n"
+                "OFF by default. A webhook can only send messages, so taking commands needs a bot. Create one for free in the Discord Developer Portal (New Application > Bot > Reset Token > copy), paste the token below, and invite the bot to your server with the Read Messages, Read Message History, Send Messages and Attach Files permissions. Orbit watches ONE channel; type !help there for the full list. Commands: !status, !shot, !launch <name|all>, !stop <name|all>, !relaunch <name|all>, !cap <MB|off>. It does not need the \"Message Content\" intent. The token is only ever sent to Discord and is stored locally - treat it like a password.\n\n"
                 + "SAFETY: anyone who can post in that channel can launch/stop your accounts, so use a PRIVATE channel only you (or people you trust) can see. Commands never reveal your cookies or any account secret.",
                 chkBot);
             tbBotToken = Ui.Txt(330, S.DiscordBotToken);
@@ -312,13 +308,13 @@ namespace Orbit
             p.Opt("Interface language.",
                 "English and Dutch are built in; anything not translated stays in English. You can add more languages by dropping a file  lang\\<code>.json  (a JSON object of { \"English text\": \"translation\" }) into the data folder - use 'Open data folder' above. Changing the language restarts the app.",
                 Ui.Fld("Language", 120), cbLang);
-            chkStartup = Ui.Chk("Start MultiHub with Windows (minimized)", S.StartWithWindows, null);
+            chkStartup = Ui.Chk("Start Orbit with Windows (minimized)", S.StartWithWindows, null);
             p.Opt("Starts with Windows.",
                 "Useful with multi-instance: if this app starts before Roblox does, it always wins the lock. Adds a normal Windows startup entry that you can remove here again.",
                 chkStartup);
 
             p.Section("Updates");
-            chkCheckUpdates = Ui.Chk("Check for a new version when MultiHub starts", S.CheckUpdates, null);
+            chkCheckUpdates = Ui.Chk("Check for a new version when Orbit starts", S.CheckUpdates, null);
             p.Opt("Notifies about updates; never downloads.",
                 "When the app starts it asks GitHub once what the latest released version is. If that is newer than the version you have, you get a short notice with a button to open the download page. It only reads a version number; it never downloads or replaces the app on its own, so it is completely safe. Turn it off to never check.",
                 chkCheckUpdates);
@@ -332,14 +328,6 @@ namespace Orbit
                 "The address the app uses to ask Roblox for a game session. Only change it if launching stops working after a Roblox change and you know the new address. 'Reset' restores the default.",
                 Ui.Fld("Place launcher URL", 130), tbLauncherUrl,
                 Ui.Btn("Reset", 70, delegate { tbLauncherUrl.Text = "https://assetgame.roblox.com/game/PlaceLauncher.ashx"; }, ""));
-
-            p.Section("Support this project");
-            p.Opt("Free - donations keep it going.",
-                "This tool is built by our team in a lot of free time and stays completely free. If it saves you time and you want to say thanks, a small donation is hugely appreciated - it is never required and nothing is locked behind it. The button opens the donation page in your browser.",
-                Ui.Btn("Buy us a coffee", 170, delegate { OpenDonate(); }, "primary"));
-            p.Opt("News, help and tickets.",
-                "Opens the Orbit Discord server in your browser: announcements, update logs, a general chat and a support ticket system if you need help.",
-                Ui.Btn("Join our Discord", 150, delegate { OpenLink(DiscordUrl, "Discord"); }, ""));
 
             p.Section("About");
             p.Hint("Independent project - not affiliated with Roblox.",
@@ -633,18 +621,6 @@ namespace Orbit
         {
             try { Process.Start(new ProcessStartInfo(Store.Dir) { UseShellExecute = true }); }
             catch (Exception ex) { AddLog("Could not open the folder: " + ex.Message); }
-        }
-
-        void OpenDonate()
-        {
-            if (DonateUrl.Contains("YOUR_NAME_HERE"))
-            {
-                MessageBox.Show(this,
-                    "No donation link is set yet.\r\n\r\nOpen src\\MainForm.Settings.cs, replace the DonateUrl value at the top with your own Buy Me a Coffee / Ko-fi / PayPal link, and rebuild.",
-                    "Support this project", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-            OpenLink(DonateUrl, "donation page");
         }
 
         void OpenLink(string url, string what)

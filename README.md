@@ -5,7 +5,6 @@
 **Run, manage and launch many Roblox accounts at once — multi-instance, window layouts, performance tweaks and more.**
 
 [![Download](https://img.shields.io/badge/Download-latest-5865F2?style=for-the-badge)](https://github.com/Covaaxi/Orbit/raw/main/download/Orbit.zip)
-[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/TCrVyjYhHr)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 </div>
@@ -109,11 +108,6 @@ Yes. The app launches like Roblox Account Manager, so accounts aren't asked to v
 
 **My antivirus flagged it?**
 It automates windows and input, which some antivirus flags as a false positive. The source is included so you can verify it — add an exclusion if needed.
-
-## 💬 Support & community
-
-- 💖 Donate: **[buymeacoffee.com/rbxmultihub](https://buymeacoffee.com/rbxmultihub)** — keeps the project going, totally optional.
-- 💬 Discord: **[discord.gg/TCrVyjYhHr](https://discord.gg/TCrVyjYhHr)** — announcements, update logs, help and support tickets.
 
 ## 🔏 Code signing
 

@@ -7,13 +7,12 @@ using System.Threading.Tasks;
 namespace Orbit
 {
     // Discord Rich Presence: shows "Playing Orbit" on your Discord profile while the app runs,
-    // with how many accounts are running, a timer, and "Get Orbit" / "Join Discord" buttons.
+    // with how many accounts are running, a timer, and a "Get Orbit" button.
     // It talks to the Discord app already on your PC over its local IPC pipe - no bot token, no library,
     // and nothing leaves your PC except to Discord itself. Needs a Discord Application ID (Settings).
     public static class DiscordRpc
     {
         const string DownloadUrl = "https://github.com/Covaaxi/Orbit/raw/main/download/Orbit.zip";
-        const string DiscordInvite = "https://discord.gg/TCrVyjYhHr";
 
         static NamedPipeClientStream pipe;
         static bool ready;
@@ -68,8 +67,7 @@ namespace Orbit
             activity["assets"] = assets;
             activity["buttons"] = new object[]
             {
-                new Dictionary<string, object> { { "label", "Get Orbit" }, { "url", DownloadUrl } },
-                new Dictionary<string, object> { { "label", "Join Discord" }, { "url", DiscordInvite } }
+                new Dictionary<string, object> { { "label", "Get Orbit" }, { "url", DownloadUrl } }
             };
             Dictionary<string, object> args = new Dictionary<string, object>();
             args["pid"] = System.Diagnostics.Process.GetCurrentProcess().Id;

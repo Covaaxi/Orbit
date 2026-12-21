@@ -177,11 +177,6 @@ namespace Orbit
             sub.Location = new Point(21, 43);
             topBar.Controls.Add(sub);
             topSubRef = sub;
-            DiscordIcon disc = new DiscordIcon();
-            disc.Location = new Point(sub.Right + 10, sub.Top + (sub.Height - disc.Height) / 2);
-            disc.Click += delegate { OpenLink(DiscordUrl, "Discord"); };
-            Ui.Tips.SetToolTip(disc, "Join our Discord - news, help and support tickets.");
-            topBar.Controls.Add(disc);
 
             statRun = new StatBlock(Lang.T("Running"), 140);
             statCpu = new StatBlock(Lang.T("Roblox CPU"), 160);
@@ -210,7 +205,7 @@ namespace Orbit
             {
                 if (me.Button == MouseButtons.Left) Native.DragWindow((Control)s);
             };
-            HookHeaderDrag(topBar, dragDown, disc, btnWinMin, btnWinClose, lblMulti);
+            HookHeaderDrag(topBar, dragDown, btnWinMin, btnWinClose, lblMulti);
             Point multiDown = new Point(int.MinValue, int.MinValue);
             bool multiDragging = false;
             lblMulti.MouseDown += delegate(object s, MouseEventArgs me)
@@ -260,7 +255,7 @@ namespace Orbit
             topBar.Controls.Add(btnWinClose);
 
             // header controls that must keep their own clicks
-            headerInteractive = new Control[] { disc, btnWinMin, btnWinClose };
+            headerInteractive = new Control[] { btnWinMin, btnWinClose };
             root.Controls.Add(topBar, 0, 0);
 
             // ---- body: sidebar | (accounts | page), with a draggable splitter ----

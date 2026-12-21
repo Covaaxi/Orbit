@@ -60,8 +60,7 @@ Logins   : at start-up every saved login is checked; accounts Roblox signed out 
 Security : accounts always encrypted (Windows DPAPI, or your own password with AES-256),
            stored in %APPDATA%\Orbit (not next to the exe), automatic backups.
 Other    : dark/light theme, start with Windows.
-Support  : Settings > 'Support this project' has 'Buy us a coffee' and 'Join our Discord' buttons.
-           The tool is and stays free. Links: buymeacoffee.com/rbxmultihub  and  discord.gg/TCrVyjYhHr
+Support  : The tool is and stays free. No ads, no sign-up.
 
 NOT INCLUDED (compared with Roblox Account Manager)
 ---------------------------------------------------
