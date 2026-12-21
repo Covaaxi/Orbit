@@ -30,7 +30,7 @@ namespace Orbit
             p.Opt("Maximum RAM per window (0 = off).",
                 "Windows stops every window from keeping more than this many MB of RAM: pages the game is not using right now are pushed out to the pagefile and stay there until the game really needs them. The RAM counter of each window stays near this number instead of growing all day.\n\n"
                 + "Start high (800 MB is a good first try) and lower it step by step; when a window starts to stutter you went too low, go a little back up. 0 turns it off.\n\n"
-                + "The cap is applied to every Roblox window within about 2 seconds (also right after it starts) and is removed when MultiHub closes.",
+                + "The cap is applied to every Roblox window within about 2 seconds (also right after it starts) and is removed when Orbit closes.",
                 Ui.Fld("Max RAM (MB)", 110), numMaxRam);
 
             numMaxRam.ValueChanged += delegate
@@ -76,7 +76,7 @@ namespace Orbit
             chkSetVolume = Ui.Chk("Set the in-game volume on every launch", Store.Settings.SetVolume, null);
             numVolume = Ui.Num(0, 100, Math.Max(0, Math.Min(100, Store.Settings.VolumePercent)), 70);
             p.Opt("Forces Roblox's master volume (0 = muted).",
-                "Works just like the FPS cap: right before each account starts, MultiHub writes the master volume into Roblox's own settings file (GlobalBasicSettings), so every window opens at this volume. 0 mutes them - handy for a wall of alts. Change it in-game whenever you like; it is re-applied on the next launch.\n\n"
+                "Works just like the FPS cap: right before each account starts, Orbit writes the master volume into Roblox's own settings file (GlobalBasicSettings), so every window opens at this volume. 0 mutes them - handy for a wall of alts. Change it in-game whenever you like; it is re-applied on the next launch.\n\n"
                 + "If you have never opened Roblox's audio settings the entry may not exist yet - open Settings in a Roblox client once, nudge the volume, close it, then try again.",
                 chkSetVolume, Ui.Fld("Volume %", 90), numVolume);
             chkSetVolume.CheckedChanged += delegate { if (!loadingBeta) { Store.Settings.SetVolume = chkSetVolume.Checked; Store.SaveSettings(); } };

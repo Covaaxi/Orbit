@@ -58,7 +58,7 @@ namespace Orbit
                 }
                 else if (++failures >= 3)
                 {
-                    AddLog("Login check stopped: Roblox could not be reached (" + u.Error + "). It runs again next time MultiHub starts.");
+                    AddLog("Login check stopped: Roblox could not be reached (" + u.Error + "). It runs again next time Orbit starts.");
                     break;
                 }
                 await Task.Delay(350);
