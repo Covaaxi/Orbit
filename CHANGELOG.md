@@ -2,6 +2,11 @@
 
 All notable changes to Orbit. Newest first. Versions link to their release.
 
+## [v1.4.9](https://github.com/Covaaxi/Orbit/releases/tag/v1.4.9)
+
+- **Removed the Discord invite and donation links.** The community Discord invite and the Buy Me a Coffee donation button/links are gone from the app (Settings, header icon, Rich Presence), the README, and the website. The Discord webhook, the Discord bot remote-control, and Rich Presence itself are unchanged.
+- **Finished the Orbit rename.** Replaced the last leftover "MultiHub" wording in Help, Settings, Beta and Presets text, and fixed the website heading that still read the old name.
+
 ## [v1.4.8](https://github.com/Covaaxi/Orbit/releases/tag/v1.4.8)
 
 - **Rebranded to Orbit.** New name, logo, and a flat, professional dark theme built on a single accent colour. The old purple-to-cyan gradient on the Launch and Stop buttons is gone, replaced by clean solid fills.
