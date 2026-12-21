@@ -6,7 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public partial class MainForm
     {
@@ -34,6 +34,11 @@ namespace RobloxMultiHub
         RoundTextBox tbDiscordAppId;
         NumericUpDown numAntiAfk;
         ComboBox cbAntiAfkAction;
+        RoundTextBox tbAfkCustom;
+        NumericUpDown numAfkJitter;
+        CheckBox chkAfkWaitTyping;
+        Label lblAfkNext;
+        CheckBox chkTray;
         DateTime lastAntiAfk = DateTime.Now;
         ComboBox cbTheme;
         ComboBox cbLang;
@@ -143,6 +148,25 @@ namespace RobloxMultiHub
             p.Opt("Which input is sent.",
                 "Mouse nudge (recommended): moves the mouse a few pixels and back. It resets Roblox's idle timer but does NOT move your character, so auto-hatch, auto-farm and AFK setups keep running.\n\nJump (Space): the older behaviour - the character jumps once. Simple, but a jump can briefly move you off an egg / spot and interrupt auto-hatch.\n\nZoom camera (I then O): zooms in and back out. No character movement; use it if mouse nudge does not work in a game.",
                 Ui.Fld("Anti-AFK action", 110), cbAntiAfkAction);
+            tbAfkCustom = Ui.Txt(120, S.AntiAfkCustomKey);
+            p.Opt("The key tapped when the action is 'Custom key'.",
+                "Only used when the Anti-AFK action above is 'Custom key'. Type a single key: a letter (A-Z), a digit, a function key (F1-F24) or a name like Space, Enter, Up. The key is tapped once in each background window.",
+                Ui.Fld("Custom key", 110), tbAfkCustom);
+            numAfkJitter = Ui.Num(0, 300, S.AntiAfkJitterSec, 70);
+            p.Opt("Randomize the timing a little.",
+                "Adds up to this many seconds of random variation (plus or minus) to each interval, so the pulses are not on an exact clock. 0 = run on an exact timer.",
+                Ui.Fld("Timing jitter (sec)", 110), numAfkJitter);
+            chkAfkWaitTyping = Ui.Chk("Wait while I'm using the mouse or keyboard", S.AntiAfkWaitTyping, null);
+            lblAfkNext = Ui.Lbl("", "muted");
+            p.Opt("Never steals focus mid-action.",
+                "When on, an anti-AFK pulse is postponed while you are actively using the PC (any input in the last few seconds), so it never grabs focus in the middle of what you are doing. It runs at the next quiet moment instead.",
+                chkAfkWaitTyping, lblAfkNext);
+
+            p.Section("System tray");
+            chkTray = Ui.Chk("Minimize to the system tray", S.MinimizeToTray, null);
+            p.Opt("Minimizing hides the window to a tray icon.",
+                "When on, a Orbit icon sits in the notification area (system tray), and minimizing the window hides it there instead of to the taskbar. Double-click the tray icon, or use its right-click menu, to bring the window back. The menu can also hide/show all Roblox windows and return them to default. The window's close (X) button still quits the app fully.",
+                chkTray);
 
             p.Section("Discord alerts");
             chkWebhook = Ui.Chk("Send alerts to a Discord webhook", S.Webhook, null);
@@ -216,13 +240,13 @@ namespace RobloxMultiHub
             };
 
             p.Section("Discord status (Rich Presence)");
-            chkDiscordRpc = Ui.Chk("Show \"Playing Roblox MultiHub\" on my Discord profile", S.DiscordRpc, null);
+            chkDiscordRpc = Ui.Chk("Show \"Playing Orbit\" on my Discord profile", S.DiscordRpc, null);
             p.Opt("Shows the app on your Discord profile.",
-                "Like other apps that show \"Playing ...\" on your profile. It needs a Discord Application ID (below). While it is on, your Discord shows Playing Roblox MultiHub, how many accounts are running, how long it has been open, and two buttons (Get Roblox MultiHub / Join Discord) that other people can click. It talks only to the Discord app on your own PC - no bot token, nothing is uploaded. Needs the Discord desktop app to be running.",
+                "Like other apps that show \"Playing ...\" on your profile. It needs a Discord Application ID (below). While it is on, your Discord shows Playing Orbit, how many accounts are running, how long it has been open, and two buttons (Get Orbit / Join Discord) that other people can click. It talks only to the Discord app on your own PC - no bot token, nothing is uploaded. Needs the Discord desktop app to be running.",
                 chkDiscordRpc);
             tbDiscordAppId = Ui.Txt(230, S.DiscordAppId);
             p.Opt("Your Discord Application ID.",
-                "Create one for free: open the Discord Developer Portal (discord.com/developers/applications), click New Application, name it exactly \"Roblox MultiHub\" (that name is what shows after \"Playing\"), open it and copy the Application ID. Paste it here. For the little logo image, upload a picture under Rich Presence > Art Assets named exactly \"logo\". The ID is public - it is safe to share, unlike a bot token.",
+                "Create one for free: open the Discord Developer Portal (discord.com/developers/applications), click New Application, name it exactly \"Orbit\" (that name is what shows after \"Playing\"), open it and copy the Application ID. Paste it here. For the little logo image, upload a picture under Rich Presence > Art Assets named exactly \"logo\". The ID is public - it is safe to share, unlike a bot token.",
                 Ui.Fld("Application ID", 120), tbDiscordAppId);
 
             p.Section("Discord bot (remote control)");
@@ -314,12 +338,12 @@ namespace RobloxMultiHub
                 "This tool is built by our team in a lot of free time and stays completely free. If it saves you time and you want to say thanks, a small donation is hugely appreciated - it is never required and nothing is locked behind it. The button opens the donation page in your browser.",
                 Ui.Btn("Buy us a coffee", 170, delegate { OpenDonate(); }, "primary"));
             p.Opt("News, help and tickets.",
-                "Opens the Roblox MultiHub Discord server in your browser: announcements, update logs, a general chat and a support ticket system if you need help.",
+                "Opens the Orbit Discord server in your browser: announcements, update logs, a general chat and a support ticket system if you need help.",
                 Ui.Btn("Join our Discord", 150, delegate { OpenLink(DiscordUrl, "Discord"); }, ""));
 
             p.Section("About");
             p.Hint("Independent project - not affiliated with Roblox.",
-                "Roblox MultiHub is an independent project. It is not affiliated with Roblox Corporation, Roblox Account Manager or OpenMultiBoxing. The feature set is modelled on Roblox Account Manager (multi-account launching, groups, presence, server browser...) and the window layout on OpenMultiBoxing; no code from either project is used.");
+                "Orbit is an independent project. It is not affiliated with Roblox Corporation, Roblox Account Manager or OpenMultiBoxing. The feature set is modelled on Roblox Account Manager (multi-account launching, groups, presence, server browser...) and the window layout on OpenMultiBoxing; no code from either project is used.");
 
             // ---------- wiring ----------
             EventHandler changed = delegate { OnSettingChanged(); };
@@ -347,6 +371,17 @@ namespace RobloxMultiHub
             };
             numAntiAfk.ValueChanged += delegate { if (loadingSettings) return; OnSettingChanged(); lastAntiAfk = DateTime.Now; };
             cbAntiAfkAction.SelectedIndexChanged += delegate { if (loadingSettings) return; OnSettingChanged(); };
+            tbAfkCustom.Leave += delegate { if (loadingSettings) return; OnSettingChanged(); };
+            numAfkJitter.ValueChanged += delegate { if (loadingSettings) return; OnSettingChanged(); };
+            chkAfkWaitTyping.CheckedChanged += delegate { if (loadingSettings) return; OnSettingChanged(); };
+            chkTray.CheckedChanged += delegate
+            {
+                if (loadingSettings) return;
+                Store.Settings.MinimizeToTray = chkTray.Checked;
+                Store.SaveSettings();
+                UpdateTrayVisible();
+                AddLog(chkTray.Checked ? "Minimize to tray ON." : "Minimize to tray OFF.");
+            };
             cbTheme.SelectedIndexChanged += delegate { OnThemeChanged(); };
             cbLang.SelectedIndexChanged += delegate { OnLanguageChanged(); };
             chkStartup.CheckedChanged += delegate { if (loadingSettings) return; OnSettingChanged(); SetStartup(chkStartup.Checked); };
@@ -389,6 +424,10 @@ namespace RobloxMultiHub
             chkAntiAfk.Checked = S.AntiAfk;
             numAntiAfk.Value = Math.Max(numAntiAfk.Minimum, Math.Min(numAntiAfk.Maximum, S.AntiAfkMin));
             cbAntiAfkAction.SelectedIndex = Math.Max(0, Array.IndexOf(AntiAfk.ActionIds, S.AntiAfkAction));
+            if (tbAfkCustom != null) tbAfkCustom.Text = S.AntiAfkCustomKey;
+            if (numAfkJitter != null) numAfkJitter.Value = Math.Max(numAfkJitter.Minimum, Math.Min(numAfkJitter.Maximum, S.AntiAfkJitterSec));
+            if (chkAfkWaitTyping != null) chkAfkWaitTyping.Checked = S.AntiAfkWaitTyping;
+            if (chkTray != null) chkTray.Checked = S.MinimizeToTray;
             if (chkWebhook != null)
             {
                 chkWebhook.Checked = S.Webhook;
@@ -429,6 +468,9 @@ namespace RobloxMultiHub
             S.AntiAfk = chkAntiAfk.Checked;
             S.AntiAfkMin = (int)numAntiAfk.Value;
             S.AntiAfkAction = AntiAfk.ActionIds[Math.Max(0, cbAntiAfkAction.SelectedIndex)];
+            if (tbAfkCustom != null) { string k = tbAfkCustom.Text.Trim(); S.AntiAfkCustomKey = k.Length == 0 ? "space" : k; }
+            if (numAfkJitter != null) S.AntiAfkJitterSec = (int)numAfkJitter.Value;
+            if (chkAfkWaitTyping != null) S.AntiAfkWaitTyping = chkAfkWaitTyping.Checked;
             string url = tbLauncherUrl.Text.Trim();
             S.PlaceLauncherUrl = url.Length == 0 ? "https://assetgame.roblox.com/game/PlaceLauncher.ashx" : url;
             S.Webhook = chkWebhook.Checked;
@@ -452,7 +494,7 @@ namespace RobloxMultiHub
                     "Discord alerts", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            Webhook.SendTo(url, "Test message", "Roblox MultiHub is connected to this channel. \U0001F680", Webhook.Blurple);
+            Webhook.SendTo(url, "Test message", "Orbit is connected to this channel. \U0001F680", Webhook.Blurple);
             AddLog("Sent a test message to your Discord webhook. Check the channel.");
         }
 
@@ -493,6 +535,17 @@ namespace RobloxMultiHub
         {
             lastAntiAfk = DateTime.Now;
             await AntiAfk.Pulse(AddLog);
+        }
+
+        // Live "next pulse in m:ss" under the anti-AFK options (called from the main tick).
+        void UpdateAfkCountdown()
+        {
+            if (lblAfkNext == null || lblAfkNext.IsDisposed) return;
+            if (!Store.Settings.AntiAfk) { if (lblAfkNext.Text.Length != 0) lblAfkNext.Text = ""; return; }
+            double dueSec = Math.Max(1, Store.Settings.AntiAfkMin) * 60 + afkExtraSec;
+            int left = (int)Math.Max(0, dueSec - (DateTime.Now - lastAntiAfk).TotalSeconds);
+            string t = "Next pulse in " + (left / 60) + ":" + (left % 60).ToString("00");
+            if (lblAfkNext.Text != t) lblAfkNext.Text = t;
         }
 
         void CloseAllForLock()
@@ -541,8 +594,8 @@ namespace RobloxMultiHub
                 using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
                 {
                     if (k == null) return;
-                    if (on) k.SetValue("RobloxMultiHub", "\"" + Application.ExecutablePath + "\" --minimized");
-                    else k.DeleteValue("RobloxMultiHub", false);
+                    if (on) k.SetValue("Orbit", "\"" + Application.ExecutablePath + "\" --minimized");
+                    else k.DeleteValue("Orbit", false);
                 }
             }
             catch (Exception ex) { AddLog("Could not change the startup entry: " + ex.Message); }
@@ -609,7 +662,7 @@ namespace RobloxMultiHub
                 if (IsDisposed || !u.Available) return;
                 AddLog("Update available: v" + u.Latest + " (you have v" + u.Current + ").");
                 if (MessageBox.Show(this,
-                        "A newer version of Roblox MultiHub is available:\r\n\r\n" +
+                        "A newer version of Orbit is available:\r\n\r\n" +
                         "    v" + u.Latest + "   (you have v" + u.Current + ")\r\n\r\n" +
                         "Open the download page now? Nothing is downloaded automatically.",
                         "Update available", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)

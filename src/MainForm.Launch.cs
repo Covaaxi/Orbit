@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public partial class MainForm
     {
@@ -561,7 +561,7 @@ namespace RobloxMultiHub
 
         static string BotHelp()
         {
-            return "**Roblox MultiHub — remote control**\n```"
+            return "**Orbit — remote control**\n```"
                 + "\n!status            how many accounts are running + who"
                 + "\n!shot              screenshot grid of all running windows"
                 + "\n!launch <name|all> launch one account (by name) or all listed"

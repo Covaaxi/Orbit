@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // "Max alts": keeps the Roblox windows you are NOT playing light on the PC. The client in the
     // foreground is left at full speed; every other client gets Idle CPU priority plus Windows'
@@ -76,6 +76,12 @@ namespace RobloxMultiHub
                 if (p == (int)pid) return p;
             return -1;
         }
+
+        // Public wrappers so the render saver (Orbit.cs) can reuse the same throttling,
+        // instead of duplicating the SetProcessInformation / EmptyWorkingSet P/Invoke.
+        public static void Efficiency(int pid, bool on) { SetEfficiency(pid, on); }
+        public static void Trim(int pid) { TrimWorkingSet(pid); }
+        public static void Priority(int pid, ProcessPriorityClass pc) { SetPriority(pid, pc); }
 
         static void SetPriority(int pid, ProcessPriorityClass pc)
         {

@@ -1,10 +1,10 @@
 <div align="center">
 
-# Roblox MultiHub
+# Orbit
 
 **Run, manage and launch many Roblox accounts at once — multi-instance, window layouts, performance tweaks and more.**
 
-[![Download](https://img.shields.io/badge/Download-latest-5865F2?style=for-the-badge)](https://github.com/Roblox-MultiHub/Roblox-MultiHub/raw/main/download/RobloxMultiHub.zip)
+[![Download](https://img.shields.io/badge/Download-latest-5865F2?style=for-the-badge)](https://github.com/Covaaxi/Orbit/raw/main/download/Orbit.zip)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/TCrVyjYhHr)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
@@ -12,7 +12,7 @@
 
 ---
 
-Roblox MultiHub is a free, all-in-one Roblox account manager and multi-instance launcher for Windows. Add all your accounts once, launch as many as you want at the same time, and arrange their windows neatly over your screen — plus FPS/graphics tweaks, a RAM cleaner, presets, anti-AFK and a built-in macro recorder.
+Orbit is a free, all-in-one Roblox account manager and multi-instance launcher for Windows. Add all your accounts once, launch as many as you want at the same time, and arrange their windows neatly over your screen — plus FPS/graphics tweaks, a RAM cleaner, presets, anti-AFK and a built-in macro recorder.
 
 Useful for grinding, trading, holding items on alt accounts, or just keeping all your accounts in one place and launching them with one click.
 
@@ -66,14 +66,14 @@ Useful for grinding, trading, holding items on alt accounts, or just keeping all
 
 ## ⬇️ Download & install
 
-1. **[⬇️ Download RobloxMultiHub.zip](https://github.com/Roblox-MultiHub/Roblox-MultiHub/raw/main/download/RobloxMultiHub.zip)** (direct download).
+1. **[⬇️ Download Orbit.zip](https://github.com/Covaaxi/Orbit/raw/main/download/Orbit.zip)** (direct download).
 2. Extract the whole folder somewhere (for example your Desktop).
    *Tip: if Windows shows a "protected your PC" warning, right-click the ZIP → Properties → tick "Unblock" → OK, then extract again.*
-3. Double-click **`Install RobloxMultiHub.bat`**. It installs the app into your user profile (no admin needed), puts a shortcut on your Desktop and in the Start menu, and adds an entry to *Add or remove programs*. If `RobloxMultiHub.exe` isn't in the folder yet, it's built first with the C# compiler already in Windows 10/11 — nothing to download.
-4. From then on, launch **Roblox MultiHub** from the Start menu or the desktop shortcut.
+3. Double-click **`Install Orbit.bat`**. It installs the app into your user profile (no admin needed), puts a shortcut on your Desktop and in the Start menu, and adds an entry to *Add or remove programs*. If `Orbit.exe` isn't in the folder yet, it's built first with the C# compiler already in Windows 10/11 — nothing to download.
+4. From then on, launch **Orbit** from the Start menu or the desktop shortcut.
 
-> Prefer not to install? Just run **`START HERE - Build and Run.bat`** to build and start it in place, or run `RobloxMultiHub.exe` directly.
-> To remove it later: *Add or remove programs → Roblox MultiHub → Uninstall* (your saved accounts are kept unless you choose to delete them).
+> Prefer not to install? Just run **`START HERE - Build and Run.bat`** to build and start it in place, or run `Orbit.exe` directly.
+> To remove it later: *Add or remove programs → Orbit → Uninstall* (your saved accounts are kept unless you choose to delete them).
 
 The `Help` page inside the app explains every button and option.
 

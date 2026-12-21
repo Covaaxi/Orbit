@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public static class Shapes
     {
@@ -62,12 +62,12 @@ namespace RobloxMultiHub
     }
 
     // Purple -> cyan gradient button, like the Launch buttons in the reference design.
+    // The primary action button (Launch / Stop). Flat solid fill in the Orbit accent - no gradient.
     public class GradientButton : Button
     {
         bool hover;
-        public Color From = Color.FromArgb(124, 92, 252);
-        public Color To = Color.FromArgb(40, 200, 235);
-        public Color CornerColor = Color.Empty;     // what shows behind the rounded corners (default: parent's colour)
+        bool stop;                                   // true = the Stop state (danger colour)
+        public Color CornerColor = Color.Empty;      // what shows behind the rounded corners (default: parent's colour)
 
         public GradientButton()
         {
@@ -76,28 +76,15 @@ namespace RobloxMultiHub
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
             Cursor = Cursors.Hand;
             Height = 34;
-            Tag = "gradient";
+            Tag = "flat";
             Font = Theme.Bold;
         }
 
-        public void SetStop(bool stop)
-        {
-            if (stop)
-            {
-                From = Color.FromArgb(235, 70, 90);
-                To = Color.FromArgb(200, 50, 80);
-            }
-            else
-            {
-                From = Color.FromArgb(124, 92, 252);
-                To = Color.FromArgb(40, 200, 235);
-            }
-            Invalidate();
-        }
+        public void SetStop(bool stopState) { stop = stopState; Invalidate(); }
 
         static Color Lighten(Color c)
         {
-            return Color.FromArgb(Math.Min(255, c.R + 25), Math.Min(255, c.G + 25), Math.Min(255, c.B + 25));
+            return Color.FromArgb(Math.Min(255, c.R + 22), Math.Min(255, c.G + 22), Math.Min(255, c.B + 22));
         }
 
         protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
@@ -110,11 +97,10 @@ namespace RobloxMultiHub
             g.Clear(!CornerColor.IsEmpty ? CornerColor : (Parent != null ? Parent.BackColor : Theme.Panel));
             if (Width < 4 || Height < 4) return;
             Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
-            Color a = Enabled ? From : Theme.Border;
-            Color b = Enabled ? To : Theme.Border;
-            if (hover && Enabled) { a = Lighten(a); b = Lighten(b); }
+            Color fill = !Enabled ? Theme.Border : (stop ? Theme.Bad : Theme.Accent);
+            if (hover && Enabled) fill = Lighten(fill);
             using (GraphicsPath path = Shapes.Round(r, 9))
-            using (LinearGradientBrush br = new LinearGradientBrush(r, a, b, LinearGradientMode.Horizontal))
+            using (SolidBrush br = new SolidBrush(fill))
             {
                 g.FillPath(br, path);
             }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Per-process GPU utilization from the Windows "GPU Engine" performance counters (the same
     // numbers Task Manager shows). Instance names look like pid_1234_luid_..._engtype_3D; every

@@ -4,15 +4,15 @@ using System.IO.Pipes;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
-    // Discord Rich Presence: shows "Playing Roblox MultiHub" on your Discord profile while the app runs,
-    // with how many accounts are running, a timer, and "Get Roblox MultiHub" / "Join Discord" buttons.
+    // Discord Rich Presence: shows "Playing Orbit" on your Discord profile while the app runs,
+    // with how many accounts are running, a timer, and "Get Orbit" / "Join Discord" buttons.
     // It talks to the Discord app already on your PC over its local IPC pipe - no bot token, no library,
     // and nothing leaves your PC except to Discord itself. Needs a Discord Application ID (Settings).
     public static class DiscordRpc
     {
-        const string DownloadUrl = "https://github.com/Roblox-MultiHub/Roblox-MultiHub/raw/main/download/RobloxMultiHub.zip";
+        const string DownloadUrl = "https://github.com/Covaaxi/Orbit/raw/main/download/Orbit.zip";
         const string DiscordInvite = "https://discord.gg/TCrVyjYhHr";
 
         static NamedPipeClientStream pipe;
@@ -60,7 +60,7 @@ namespace RobloxMultiHub
             string state = saved > 0 ? (saved + (saved == 1 ? " account saved" : " accounts saved")) : "Free & open source";
 
             Dictionary<string, object> ts = new Dictionary<string, object>(); ts["start"] = startEpoch;
-            Dictionary<string, object> assets = new Dictionary<string, object>(); assets["large_image"] = "logo"; assets["large_text"] = "Roblox MultiHub";
+            Dictionary<string, object> assets = new Dictionary<string, object>(); assets["large_image"] = "logo"; assets["large_text"] = "Orbit";
             Dictionary<string, object> activity = new Dictionary<string, object>();
             activity["details"] = details;
             activity["state"] = state;
@@ -68,7 +68,7 @@ namespace RobloxMultiHub
             activity["assets"] = assets;
             activity["buttons"] = new object[]
             {
-                new Dictionary<string, object> { { "label", "Get Roblox MultiHub" }, { "url", DownloadUrl } },
+                new Dictionary<string, object> { { "label", "Get Orbit" }, { "url", DownloadUrl } },
                 new Dictionary<string, object> { { "label", "Join Discord" }, { "url", DiscordInvite } }
             };
             Dictionary<string, object> args = new Dictionary<string, object>();

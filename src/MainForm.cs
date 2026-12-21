@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public partial class MainForm : Form
     {
@@ -44,6 +44,10 @@ namespace RobloxMultiHub
         readonly List<string> logLines = new List<string>();
         System.Windows.Forms.Timer tick;
         int tickN;
+        NotifyIcon tray;
+        bool hiddenToTray;
+        int afkExtraSec;                 // jitter added to the current anti-AFK interval
+        readonly Random afkRng = new Random();
         bool presenceBusy;
         bool watcherBusy;
 
@@ -77,7 +81,7 @@ namespace RobloxMultiHub
             RightToLeft = (Store.Settings.Language == "ar" || Store.Settings.Language == "he")
                 ? RightToLeft.Yes : RightToLeft.No;
             RightToLeftLayout = false;
-            Text = "Roblox MultiHub";
+            Text = "Orbit";
             Font = Theme.Base;
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -88,6 +92,7 @@ namespace RobloxMultiHub
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
             BuildUi();
+            SetupTray();
 
             Log.Line += OnLogLine;
             Avatars.Updated += OnAvatarsUpdated;
@@ -164,11 +169,11 @@ namespace RobloxMultiHub
             topBar.Tag = "card";
             topBar.Margin = Padding.Empty;
             topBarRef = topBar;
-            Label title = Ui.Lbl("Roblox MultiHub", "title");
+            Label title = Ui.Lbl("Orbit", "title");
             title.Location = new Point(18, 7);
             topBar.Controls.Add(title);
             topTitleRef = title;
-            Label sub = Ui.Lbl(Lang.T("Multi-account launcher"), "muted");
+            Label sub = Ui.Lbl(Lang.T("The control room for Roblox"), "muted");
             sub.Location = new Point(21, 43);
             topBar.Controls.Add(sub);
             topSubRef = sub;
@@ -251,7 +256,7 @@ namespace RobloxMultiHub
             topBar.Controls.Add(btnWinMin);
             btnWinClose = Ui.Btn("\u2715", 30, delegate { Close(); }, "danger");
             btnWinClose.Height = 30;
-            Ui.Tips.SetToolTip(btnWinClose, "Close Roblox MultiHub");
+            Ui.Tips.SetToolTip(btnWinClose, "Close Orbit");
             topBar.Controls.Add(btnWinClose);
 
             // header controls that must keep their own clicks
@@ -561,6 +566,51 @@ namespace RobloxMultiHub
             }
         }
 
+        // ---------------- system tray / minimize to tray ----------------
+        void SetupTray()
+        {
+            if (tray != null) return;
+            tray = new NotifyIcon();
+            tray.Text = "Orbit";
+            try { tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
+            ContextMenuStrip m = Ui.Menu();
+            m.Items.Add(Ui.Item("Show / hide window", delegate { if (hiddenToTray || !Visible) RestoreFromTray(); else HideToTray(); }));
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(Ui.Item("Hide all Roblox windows", delegate { OrbitHideAll(); }));
+            m.Items.Add(Ui.Item("Show all Roblox windows", delegate { OrbitShowAll(); }));
+            m.Items.Add(Ui.Item("Return windows to default", delegate { OrbitRestore(); }));
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(Ui.Item("Quit Orbit", delegate { Close(); }));
+            tray.ContextMenuStrip = m;
+            tray.DoubleClick += delegate { RestoreFromTray(); };
+            tray.Visible = Store.Settings.MinimizeToTray;
+        }
+
+        // Called when the Settings toggle changes.
+        public void UpdateTrayVisible()
+        {
+            if (tray != null) tray.Visible = Store.Settings.MinimizeToTray || hiddenToTray;
+        }
+
+        void HideToTray()
+        {
+            if (tray == null) return;
+            tray.Visible = true;
+            hiddenToTray = true;
+            Hide();
+            ShowInTaskbar = false;
+        }
+
+        void RestoreFromTray()
+        {
+            hiddenToTray = false;
+            Show();
+            ShowInTaskbar = true;
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Activate();
+            UpdateTrayVisible();
+        }
+
         Panel NewPage(string key)
         {
             Panel p = new Panel();
@@ -579,7 +629,7 @@ namespace RobloxMultiHub
             Panel page = NewPage("Home");
             page.AutoScroll = true;
 
-            Label title = Ui.Lbl("Welcome to Roblox MultiHub", "title");
+            Label title = Ui.Lbl("Welcome to Orbit", "title");
             title.Location = new Point(20, 20);
             page.Controls.Add(title);
 
@@ -800,8 +850,23 @@ namespace RobloxMultiHub
                 if (!bg && currentPage == "Monitor" && tickN % 2 == 0) RefreshMonitor();
                 if (!bg && Store.Settings.ShowPresence && tickN % Math.Max(10, Store.Settings.PresenceSec) == 0) RefreshPresence();
                 if (tickN % Math.Max(10, Store.Settings.WatcherSec) == 0) RunWatcher();
-                if (Store.Settings.AntiAfk && (DateTime.Now - lastAntiAfk).TotalMinutes >= Math.Max(1, Store.Settings.AntiAfkMin)
-                    && (macroForm == null || macroForm.IsDisposed || !macroForm.Busy)) RunAntiAfk();
+                if (Store.Settings.AntiAfk && (macroForm == null || macroForm.IsDisposed || !macroForm.Busy))
+                {
+                    double dueSec = Math.Max(1, Store.Settings.AntiAfkMin) * 60 + afkExtraSec;
+                    if ((DateTime.Now - lastAntiAfk).TotalSeconds >= dueSec)
+                    {
+                        // "Wait while you're typing": if you touched the mouse/keyboard in the last few
+                        // seconds, postpone so the pulse never steals focus mid-action.
+                        bool userBusy = Store.Settings.AntiAfkWaitTyping && Native.IdleMs() < 2500;
+                        if (!userBusy)
+                        {
+                            int jit = Math.Max(0, Store.Settings.AntiAfkJitterSec);
+                            afkExtraSec = jit > 0 ? afkRng.Next(-jit, jit + 1) : 0;
+                            RunAntiAfk();
+                        }
+                    }
+                }
+                UpdateAfkCountdown();
             }
             catch (Exception ex) { Log.Error("timer", ex); }
         }
@@ -912,13 +977,13 @@ namespace RobloxMultiHub
         void FirstRun()
         {
             if (Store.Settings.FirstRunDone) return;
-            string msg = "Welcome to Roblox MultiHub!\r\n\r\n"
+            string msg = "Welcome to Orbit!\r\n\r\n"
                 + "To run several Roblox accounts at once the app has to hold Roblox's 'single instance' lock objects "
                 + "(ROBLOX_singletonMutex / ROBLOX_singletonEvent). Nothing is injected into Roblox or modified.\r\n\r\n"
                 + "Please know: Roblox's anti-cheat team has said that running multiple clients may be treated as abusive behaviour, "
                 + "and Roblox can change the client at any time. You use this at your own risk, with your own accounts.\r\n\r\n"
                 + "Turn multi-instance ON now?  (You can change this any time in Settings.)";
-            DialogResult r = MessageBox.Show(this, msg, "Roblox MultiHub - first run", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            DialogResult r = MessageBox.Show(this, msg, "Orbit - first run", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             Store.Settings.FirstRunDone = true;
             Store.Settings.MultiInstance = r == DialogResult.Yes;
             Store.SaveSettings();
@@ -946,6 +1011,8 @@ namespace RobloxMultiHub
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
+            if (WindowState == FormWindowState.Minimized && Store.Settings.MinimizeToTray && !hiddenToTray)
+                HideToTray();
             try { SetBackgroundMode(Store.Settings.BackgroundLight && WindowState == FormWindowState.Minimized); }
             catch (Exception ex) { Log.Error("bgmode", ex); }
         }
@@ -985,6 +1052,7 @@ namespace RobloxMultiHub
                 }
                 Store.SaveSettings();
                 Store.SaveAccounts();
+                if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; }
                 UnregisterHotkeys();
                 DiscordRpc.Stop();
                 DiscordBot.CommandRunner = null;
@@ -1928,7 +1996,7 @@ namespace RobloxMultiHub
             List<string> cookies = Util.ExtractCookies(raw);
             if (cookies.Count == 0)
             {
-                MessageBox.Show(this, "No Roblox cookies were found in that text.\r\nA cookie starts with  _|WARNING:-DO-NOT-SHARE-THIS...", "Roblox MultiHub");
+                MessageBox.Show(this, "No Roblox cookies were found in that text.\r\nA cookie starts with  _|WARNING:-DO-NOT-SHARE-THIS...", "Orbit");
                 return;
             }
             int ok = 0;

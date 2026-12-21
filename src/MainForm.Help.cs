@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Help page: one foldable section per topic. All sections start closed; click a title to open it.
     public partial class MainForm

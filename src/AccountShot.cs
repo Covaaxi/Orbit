@@ -6,7 +6,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Builds ONE composite PNG of every running Roblox window - a labelled grid of per-account
     // previews. Shared by the periodic webhook screenshot and (later) the on-demand bot command.
@@ -80,7 +80,7 @@ namespace RobloxMultiHub
 
                 using (Font hf = new Font("Segoe UI Semibold", 11f))
                 using (SolidBrush ht = new SolidBrush(Color.FromArgb(220, 221, 224)))
-                    g.DrawString("Roblox MultiHub  -  " + count + (count == 1 ? " account" : " accounts")
+                    g.DrawString("Orbit  -  " + count + (count == 1 ? " account" : " accounts")
                         + "  -  " + DateTime.Now.ToString("HH:mm:ss"), hf, ht, Pad, 9);
 
                 using (Font nf = new Font("Segoe UI", 9.5f))

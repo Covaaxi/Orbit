@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // One recorded input event. T = milliseconds since the recording started.
     public class MacroEvent
@@ -159,7 +159,7 @@ namespace RobloxMultiHub
         }
 
         // ---------------- file format: a header line, then one event per line ----------------
-        const string Header = "RobloxMultiHubMacro 1";
+        const string Header = "OrbitMacro 1";
 
         public static void Save(string path, List<MacroEvent> ev)
         {
@@ -174,7 +174,7 @@ namespace RobloxMultiHub
         public static List<MacroEvent> Load(string path)
         {
             string[] lines = File.ReadAllLines(path);
-            if (lines.Length == 0 || lines[0].Trim() != Header) throw new InvalidDataException("This is not a Roblox MultiHub macro file.");
+            if (lines.Length == 0 || lines[0].Trim() != Header) throw new InvalidDataException("This is not a Orbit macro file.");
             List<MacroEvent> ev = new List<MacroEvent>();
             for (int i = 1; i < lines.Length; i++)
             {

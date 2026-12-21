@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // One saved Roblox account. Only plain public fields so the JSON serializer can round-trip it.
     public class Account
@@ -194,7 +194,7 @@ namespace RobloxMultiHub
         // the purely-visual work (the watcher, webhook and screenshots keep running).
         public bool BackgroundLight = true;
 
-        // Discord Rich Presence ("Playing Roblox MultiHub" on your profile). Needs a Discord Application ID.
+        // Discord Rich Presence ("Playing Orbit" on your profile). Needs a Discord Application ID.
         public bool DiscordRpc = true;
         public string DiscordAppId = "";
 
@@ -210,6 +210,29 @@ namespace RobloxMultiHub
         public int RamCapFloorMb = 0;             // measured by the cap probe; 0 = not measured yet
         public bool VeryLowMem = true;            // VeryLow memory priority on every client
         public bool HideTaskbar = false;          // Roblox windows off the taskbar / Alt-Tab
+
+        // ---- Orbit features (ported from orbit-roblox-instance-manager) ----
+        // Minimize-to-tray: a tray icon, and closing/minimizing hides to it instead of quitting.
+        public bool MinimizeToTray = false;
+
+        // Render saver: shrink idle clients to a tiny borderless viewport so they barely touch the GPU.
+        public int RenderSaverW = 1;              // viewport size used by the render saver (1x1 by default)
+        public int RenderSaverH = 1;
+        public int ResPresetW = 800;             // last resolution typed on the Layout "Resolution" row
+        public int ResPresetH = 600;
+
+        // Rebindable global hotkeys: action name -> chord spec like "Ctrl+Alt+H". Empty = use the default.
+        public Dictionary<string, string> Hotkeys = new Dictionary<string, string>();
+
+        // Richer anti-AFK.
+        public int AntiAfkJitterSec = 0;          // +/- random seconds added to the interval (0 = none)
+        public string AntiAfkCustomKey = "space"; // key tapped when AntiAfkAction == "Custom"
+        public bool AntiAfkWaitTyping = true;     // skip a pulse while YOU are typing (a key went down recently)
+        public List<string> AntiAfkExclude = new List<string>();  // account ids anti-AFK leaves alone
+
+        // FastFlag profiles: named snapshots of the "Your own flags" box you can switch between.
+        public Dictionary<string, string> FastFlagProfiles = new Dictionary<string, string>();
+        public string FastFlagActive = "";        // name of the profile currently loaded ("" = none)
     }
 
     // RAM cleaner (Performance page). The cleaning itself is done by an admin helper process.

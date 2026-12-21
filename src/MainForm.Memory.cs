@@ -5,7 +5,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Performance page > Memory (RAM): live RAM use, "Clean memory now" and automatic cleaning over a limit.
     public partial class MainForm

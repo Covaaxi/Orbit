@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Presets: save the accounts that are running (in launch order), the game each one is in, their window
     // positions and all launch / layout / performance settings - and bring all of it back with one click.

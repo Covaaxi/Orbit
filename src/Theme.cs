@@ -2,18 +2,20 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public static class Theme
     {
         public static bool Dark = true;
         public static Color Bg, Panel, Panel2, Border, Text, Muted, Sel;
-        public static Color Accent = Color.FromArgb(99, 102, 241);
-        public static Color Good = Color.FromArgb(52, 168, 100);
-        public static Color Bad = Color.FromArgb(226, 70, 70);
-        public static Color Warn = Color.FromArgb(235, 160, 30);
-        public static Color Info = Color.FromArgb(70, 150, 235);
-        public static Color Purple = Color.FromArgb(165, 105, 230);
+        // Orbit palette (design/orbit-design-tokens.json): a flat, professional accent - no gradients.
+        public static Color Accent = Color.FromArgb(124, 92, 255);    // #7C5CFF
+        public static Color AccentHi = Color.FromArgb(148, 121, 255); // #9479FF (hover)
+        public static Color Good = Color.FromArgb(52, 211, 153);      // #34D399
+        public static Color Bad = Color.FromArgb(248, 113, 113);      // #F87171
+        public static Color Warn = Color.FromArgb(251, 191, 36);      // #FBBF24
+        public static Color Info = Color.FromArgb(96, 165, 250);      // #60A5FA
+        public static Color Purple = Color.FromArgb(148, 121, 255);   // #9479FF
 
         public static readonly Font Base = new Font("Segoe UI", 9F);
         public static readonly Font Bold = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -30,23 +32,23 @@ namespace RobloxMultiHub
             Dark = dark;
             if (dark)
             {
-                Bg = Color.FromArgb(21, 23, 28);
-                Panel = Color.FromArgb(30, 33, 40);
-                Panel2 = Color.FromArgb(40, 44, 53);
-                Border = Color.FromArgb(60, 65, 78);
-                Text = Color.FromArgb(232, 235, 240);
-                Muted = Color.FromArgb(146, 153, 168);
-                Sel = Color.FromArgb(54, 62, 98);
+                Bg = Color.FromArgb(10, 12, 17);       // #0A0C11
+                Panel = Color.FromArgb(20, 24, 33);    // #141821 (surface)
+                Panel2 = Color.FromArgb(26, 31, 43);   // #1A1F2B (surface2)
+                Border = Color.FromArgb(38, 45, 60);   // #262D3C
+                Text = Color.FromArgb(233, 236, 244);  // #E9ECF4
+                Muted = Color.FromArgb(125, 134, 154); // #7D869A
+                Sel = Color.FromArgb(42, 39, 72);      // subtle accent-tinted row selection
             }
             else
             {
-                Bg = Color.FromArgb(238, 240, 245);
+                Bg = Color.FromArgb(243, 244, 248);
                 Panel = Color.White;
-                Panel2 = Color.FromArgb(246, 247, 250);
-                Border = Color.FromArgb(205, 210, 220);
-                Text = Color.FromArgb(28, 31, 38);
-                Muted = Color.FromArgb(98, 106, 124);
-                Sel = Color.FromArgb(212, 221, 255);
+                Panel2 = Color.FromArgb(244, 245, 249);
+                Border = Color.FromArgb(214, 218, 227);
+                Text = Color.FromArgb(24, 27, 34);
+                Muted = Color.FromArgb(110, 118, 135);
+                Sel = Color.FromArgb(230, 226, 255);   // light purple tint
             }
         }
 
