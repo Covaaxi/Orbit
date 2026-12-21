@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Keeps accounts from being kicked for idling (Roblox kicks after about 20 minutes without input).
     // Every X minutes each Roblox window started by this app is brought to the front for a fraction of a
@@ -17,9 +17,11 @@ namespace RobloxMultiHub
         {
             "Mouse nudge  (no gameplay effect - recommended)",
             "Jump  (press Space)",
-            "Zoom camera  (press I then O)"
+            "Step  (tap W then S - returns to the same spot)",
+            "Zoom camera  (press I then O)",
+            "Custom key  (set below)"
         };
-        public static readonly string[] ActionIds = new string[] { "Nudge", "Space", "Zoom" };
+        public static readonly string[] ActionIds = new string[] { "Nudge", "Space", "Step", "Zoom", "Custom" };
 
         public static async Task<int> Pulse(Action<string> log)
         {
@@ -34,6 +36,8 @@ namespace RobloxMultiHub
                     if (!w.HasWindow || w.Hwnd == fg) continue;              // the window you are using needs nothing
                     Instance inst = Launcher.FindInstance(w.Pid);
                     if (inst == null) continue;                               // only windows this app started
+                    if (inst.Account != null && Store.Settings.AntiAfkExclude != null
+                        && Store.Settings.AntiAfkExclude.Contains(inst.Account.Id)) continue;   // excluded account
                     if (await FocusPoke(w.Hwnd, w.Minimized)) n++;
                     else log("Anti-AFK: could not reach " + AppState.Name(inst.Account) + " (Windows refused to bring it to the front).");
                     await Task.Delay(50);
@@ -69,11 +73,23 @@ namespace RobloxMultiHub
             {
                 await Key(0x20, 0x39);                      // Space = jump
             }
+            else if (act == "Step")
+            {
+                await Key(0x57, 0x11);                      // W = forward
+                await Task.Delay(60);
+                await Key(0x53, 0x1F);                      // S = back (returns to the same spot)
+            }
             else if (act == "Zoom")
             {
                 await Key(0x49, 0x17);                      // I = zoom in
                 await Task.Delay(60);
                 await Key(0x4F, 0x18);                      // O = zoom out (back to where it was)
+            }
+            else if (act == "Custom")
+            {
+                int vk = HotkeyMap.VkOf(Store.Settings.AntiAfkCustomKey ?? "space");
+                if (vk <= 0) vk = 0x20;                     // fall back to Space
+                await Key((byte)vk, 0);
             }
             else
             {

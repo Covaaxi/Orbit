@@ -3,14 +3,19 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public static class Native
     {
         public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
         public delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdc, IntPtr lprcMonitor, IntPtr dwData);
 
+        public const int SW_HIDE = 0;
+        public const int SW_MAXIMIZE = 3;
+        public const int SW_SHOWNOACTIVATE = 4;
+        public const int SW_SHOW = 5;
         public const int SW_MINIMIZE = 6;
+        public const int SW_SHOWNA = 8;
         public const int SW_RESTORE = 9;
         public const int GWL_STYLE = -16;
         public const int GWL_EXSTYLE = -20;
@@ -31,6 +36,8 @@ namespace RobloxMultiHub
         public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
         public const uint MOD_ALT = 0x0001;
         public const uint MOD_CONTROL = 0x0002;
+        public const uint MOD_SHIFT = 0x0004;
+        public const uint MOD_WIN = 0x0008;
         public const uint MOD_NOREPEAT = 0x4000;
         public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
         public static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
@@ -189,6 +196,28 @@ namespace RobloxMultiHub
             if (f == null) return;
             ReleaseCapture();
             SendMessage(f.Handle, WM_NCLBUTTONDOWN, HTCAPTION, IntPtr.Zero);
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct LASTINPUTINFO
+        {
+            public uint cbSize;
+            public uint dwTime;
+        }
+
+        [DllImport("user32.dll")]
+        public static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+
+        [DllImport("kernel32.dll")]
+        public static extern uint GetTickCount();
+
+        // Milliseconds since the user last touched the mouse or keyboard (anywhere on the PC).
+        public static long IdleMs()
+        {
+            LASTINPUTINFO li = new LASTINPUTINFO();
+            li.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
+            if (!GetLastInputInfo(ref li)) return long.MaxValue;
+            return unchecked((uint)GetTickCount() - li.dwTime);
         }
 
         [DllImport("user32.dll")]

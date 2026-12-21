@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public partial class MainForm
     {

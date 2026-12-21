@@ -4,7 +4,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Posts short alerts to a Discord webhook the user pasted in Settings. Opt-in, and the URL
     // is only ever sent to Discord. Everything here is fire-and-forget: a failure is logged, never thrown.
@@ -67,7 +67,7 @@ namespace RobloxMultiHub
         static MultipartFormDataContent StatusForm(Dictionary<string, object> embed, byte[] chart, bool forEdit)
         {
             Dictionary<string, object> body = new Dictionary<string, object>();
-            body["username"] = "Roblox MultiHub";
+            body["username"] = "Orbit";
             body["embeds"] = new object[] { embed };
             if (chart != null && chart.Length > 0 && forEdit)
             {
@@ -98,7 +98,7 @@ namespace RobloxMultiHub
             embed["color"] = color;
             embed["timestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
             Dictionary<string, object> foot = new Dictionary<string, object>();
-            foot["text"] = "Roblox MultiHub";
+            foot["text"] = "Orbit";
             embed["footer"] = foot;
             if (chart != null && chart.Length > 0)
             {
@@ -159,14 +159,14 @@ namespace RobloxMultiHub
                     embed["color"] = color;
                     embed["timestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
                     Dictionary<string, object> foot = new Dictionary<string, object>();
-                    foot["text"] = "Roblox MultiHub";
+                    foot["text"] = "Orbit";
                     embed["footer"] = foot;
                     Dictionary<string, object> img = new Dictionary<string, object>();
                     img["url"] = "attachment://" + name;
                     embed["image"] = img;
 
                     Dictionary<string, object> body = new Dictionary<string, object>();
-                    body["username"] = "Roblox MultiHub";
+                    body["username"] = "Orbit";
                     body["embeds"] = new object[] { embed };
 
                     MultipartFormDataContent form = new MultipartFormDataContent();
@@ -204,11 +204,11 @@ namespace RobloxMultiHub
                     embed["color"] = color;
                     embed["timestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
                     Dictionary<string, object> foot = new Dictionary<string, object>();
-                    foot["text"] = "Roblox MultiHub";
+                    foot["text"] = "Orbit";
                     embed["footer"] = foot;
 
                     Dictionary<string, object> body = new Dictionary<string, object>();
-                    body["username"] = "Roblox MultiHub";
+                    body["username"] = "Orbit";
                     body["embeds"] = new object[] { embed };
 
                     StringContent content = new StringContent(Json.To(body), Encoding.UTF8, "application/json");

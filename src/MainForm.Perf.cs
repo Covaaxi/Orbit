@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public partial class MainForm
     {
@@ -13,6 +13,7 @@ namespace RobloxMultiHub
         MultiCombo mcTweaks;
         CheckBox chkMaxAlts, chkMaxIdle, chkMaxTrim, chkMaxMin;
         TextBox tbPreview, tbCustomFlags;
+        ComboBox cbFfProfile;
         Label lblPerfLive;
         NumericUpDown numFps;
         bool loadingPerf;
@@ -99,6 +100,18 @@ namespace RobloxMultiHub
             p.Opt("JSON like {\"FFlagDebugSkyGray\": \"True\"}.",
                 "Add your own flags as a JSON object. Flags that are not on Roblox's list are skipped, unless you tick the box: then they are written anyway (useful if Roblox extends its list later). Roblox ignores them as long as they are not on its list.",
                 chkUnlisted);
+
+            p.Section("FastFlag profiles");
+            cbFfProfile = new DarkCombo();
+            cbFfProfile.Width = 240;
+            cbFfProfile.DropDownStyle = ComboBoxStyle.DropDown;   // editable: type a new name to save under
+            p.Opt("Save and switch named sets of 'your own flags'.",
+                "A profile is a saved copy of the 'Your own flags' box above. Type a name and press Save to store the current flags under it; pick a profile and press Load to put those flags back. Handy for switching between, say, a 'Low-end' and a 'Max FPS' FastFlag set. Only flags on Roblox's allowlist are actually written at launch (same rule as above).",
+                Ui.Fld("Profile", 120), cbFfProfile,
+                Ui.Btn("Save", 70, delegate { SaveFfProfile(); }, ""),
+                Ui.Btn("Load", 70, delegate { LoadFfProfile(); }, "primary"),
+                Ui.Btn("Delete", 76, delegate { DeleteFfProfile(); }, "danger"));
+            RefreshFfProfiles();
 
             p.Section("CPU priority");
             cbPriority = Ui.Cmb(300, "Normal", "Below normal  (keeps your PC responsive)", "Idle  (lowest)");
@@ -217,6 +230,57 @@ namespace RobloxMultiHub
             UpdatePreview();
             AddLog(Launcher.RemoveClientSettings());
             Launcher.ApplyFpsCap(AddLog);
+        }
+
+        // ---------------- FastFlag profiles ----------------
+        void RefreshFfProfiles()
+        {
+            if (cbFfProfile == null) return;
+            bool was = loadingPerf;
+            loadingPerf = true;
+            cbFfProfile.Items.Clear();
+            List<string> names = new List<string>(Store.Settings.FastFlagProfiles.Keys);
+            names.Sort(StringComparer.OrdinalIgnoreCase);
+            foreach (string n in names) cbFfProfile.Items.Add(n);
+            cbFfProfile.Text = Store.Settings.FastFlagActive ?? "";
+            loadingPerf = was;
+        }
+
+        void SaveFfProfile()
+        {
+            string name = (cbFfProfile.Text ?? "").Trim();
+            if (name.Length == 0) { AddLog("Type a name for the FastFlag profile first."); return; }
+            Store.Settings.FastFlagProfiles[name] = tbCustomFlags.Text ?? "";
+            Store.Settings.FastFlagActive = name;
+            Store.SaveSettings();
+            RefreshFfProfiles();
+            AddLog("FastFlag profile '" + name + "' saved.");
+        }
+
+        void LoadFfProfile()
+        {
+            string name = (cbFfProfile.Text ?? "").Trim();
+            string flags;
+            if (name.Length == 0 || !Store.Settings.FastFlagProfiles.TryGetValue(name, out flags))
+            {
+                AddLog("Pick a saved FastFlag profile to load.");
+                return;
+            }
+            tbCustomFlags.Text = flags ?? "";
+            Store.Settings.FastFlagActive = name;
+            OnCustomFlagsChanged();
+            AddLog("FastFlag profile '" + name + "' loaded into 'Your own flags'.");
+        }
+
+        void DeleteFfProfile()
+        {
+            string name = (cbFfProfile.Text ?? "").Trim();
+            if (name.Length == 0 || !Store.Settings.FastFlagProfiles.ContainsKey(name)) { AddLog("Pick a saved FastFlag profile to delete."); return; }
+            Store.Settings.FastFlagProfiles.Remove(name);
+            if (Store.Settings.FastFlagActive == name) Store.Settings.FastFlagActive = "";
+            Store.SaveSettings();
+            RefreshFfProfiles();
+            AddLog("FastFlag profile '" + name + "' deleted.");
         }
 
         void OnPriorityChanged()

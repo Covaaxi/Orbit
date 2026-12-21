@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     public class WinRow
     {
@@ -37,10 +37,11 @@ namespace RobloxMultiHub
         string lastWinSig = "";
         bool loadingLayout;
         bool hotkeysRegistered;
+        NumericUpDown numResW, numResH;
+        ListView lvHotkeys;
 
-        const int HK_ARRANGE = 9001;
-        const int HK_PREV = 9002;
-        const int HK_NEXT = 9003;
+        const int HK_BASE = 9001;
+        Dictionary<int, string[]> hkActions = new Dictionary<int, string[]>();   // id -> {action, chord, desc}
 
         void BuildLayoutPage()
         {
@@ -135,8 +136,8 @@ namespace RobloxMultiHub
                 "How long to wait after a new window appears before the layout is applied.",
                 Ui.Fld("Wait (milliseconds)", 190), numAutoDelay);
             chkHotkeys = Ui.Chk("Enable global hotkeys", L.Hotkeys, null);
-            p.Opt("Ctrl+Alt+F9 arrange, F10 / F11 focus.",
-                "Work from anywhere, even while a game has focus. Ctrl+Alt+F9 = arrange windows now, Ctrl+Alt+F10 = focus the previous Roblox window, Ctrl+Alt+F11 = focus the next one.",
+            p.Opt("Master switch for all hotkeys (rebindable below).",
+                "Work from anywhere, even while a game has focus. The full list - arrange, focus previous/next, hide all, show all, interact, return to default and toggle anti-AFK - is in the 'Global hotkeys' box further down, where each one can be rebound to any combination.",
                 chkHotkeys);
 
             // ---- window list ----
@@ -185,6 +186,40 @@ namespace RobloxMultiHub
                 Ui.Btn("Minimize", 84, delegate { MinimizeSelected(); }, ""),
                 Ui.Btn("Close selected", 120, delegate { CloseSelectedWindows(); }, "danger"),
                 Ui.Btn("Close ALL Roblox", 130, delegate { CloseAllRoblox(); }, "danger"));
+
+            // ---- Orbit window tools ----
+            p.Section("Window tools  (act on every window at once)");
+            p.RowTip("Act on every Roblox window at once. 'Hide all' also removes them from the taskbar; 'Show all' and 'Return to default' bring everything back.",
+                Ui.Btn("Hide all", 80, delegate { OrbitHideAll(); }, ""),
+                Ui.Btn("Show all", 84, delegate { OrbitShowAll(); }, ""),
+                Ui.Btn("Minimize all", 104, delegate { OrbitMinimizeAll(); }, ""),
+                Ui.Btn("Maximize all", 108, delegate { OrbitMaximizeAll(); }, ""),
+                Ui.Btn("Cascade", 84, delegate { OrbitCascade(); }, ""));
+            numResW = Ui.Num(1, 8000, Store.Settings.ResPresetW, 70);
+            numResH = Ui.Num(1, 8000, Store.Settings.ResPresetH, 70);
+            p.Opt("Set an exact size on every window (down to 1x1).",
+                "Resizes every Roblox window to this exact pixel size, bypassing Roblox's 816 x 638 minimum (borders are removed automatically for tiny sizes). Try 800 x 600 for a tidy windowed size, or 1 x 1 as an extreme render saver.",
+                Ui.Fld("Resolution", 90), numResW, Ui.Lbl("x", "muted"), numResH,
+                Ui.Btn("Set size", 90, delegate { OrbitSetResolution(); }, ""));
+            p.Opt("Render saver: shrink idle clients so they barely use the GPU.",
+                "Shrinks every background client (not the one you are playing) to a tiny borderless viewport using the size above, and throttles it (Windows efficiency mode + idle CPU priority + a memory trim) - the from-outside equivalent of pausing rendering. 'Return to default' restores every window's original size, border, position and priority.",
+                Ui.Btn("Render saver (idle clients)", 220, delegate { OrbitRenderSaver(); }, "primary"),
+                Ui.Btn("Return to default", 150, delegate { OrbitRestore(); }, ""));
+
+            // ---- rebindable global hotkeys ----
+            p.Section("Global hotkeys");
+            lvHotkeys = new BufferedListView();
+            lvHotkeys.Size = new Size(PageW - PageBuilder.PadX * 2, 150);
+            lvHotkeys.Columns.Add("Action", 320);
+            lvHotkeys.Columns.Add("Shortcut", 160);
+            lvHotkeys.MultiSelect = false;
+            ListStyle.Attach(lvHotkeys);
+            lvHotkeys.DoubleClick += delegate { SetSelectedHotkey(); };
+            p.Add(lvHotkeys);
+            p.RowTip("Global hotkeys work from anywhere, even while a game has focus. Double-click a row (or select it and press 'Set...') to record a new combination; 'Reset' puts a row back to its default. The master switch is 'Enable global hotkeys' above.",
+                Ui.Btn("Set...", 80, delegate { SetSelectedHotkey(); }, ""),
+                Ui.Btn("Reset to default", 140, delegate { ResetSelectedHotkey(); }, ""));
+            RefreshHotkeyList();
 
             EventHandler changed = delegate { OnLayoutChanged(); };
             cbMonitor.SelectedIndexChanged += changed;
@@ -602,6 +637,95 @@ namespace RobloxMultiHub
             UpdateStatusCells();
         }
 
+        // ---------------- hotkey rebinding ----------------
+        void RefreshHotkeyList()
+        {
+            if (lvHotkeys == null) return;
+            lvHotkeys.BeginUpdate();
+            lvHotkeys.Items.Clear();
+            foreach (string[] d in HotkeyMap.Defs)
+            {
+                string chord = HotkeyMap.ChordOf(d[0]);
+                ListViewItem it = new ListViewItem(new string[] { d[2], chord.Replace("+", " + ") });
+                it.Tag = d[0];
+                lvHotkeys.Items.Add(it);
+            }
+            lvHotkeys.EndUpdate();
+        }
+
+        void SetSelectedHotkey()
+        {
+            if (lvHotkeys == null || lvHotkeys.SelectedItems.Count == 0) { AddLog("Select a hotkey row first."); return; }
+            string action = lvHotkeys.SelectedItems[0].Tag as string;
+            if (action == null) return;
+            using (HotkeyCapture dlg = new HotkeyCapture(action, HotkeyMap.ChordOf(action)))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Result == null) return;
+                if (dlg.Result == "") Store.Settings.Hotkeys.Remove(action);        // reset to default
+                else Store.Settings.Hotkeys[action] = dlg.Result;
+            }
+            Store.SaveSettings();
+            RegisterHotkeys();
+            RefreshHotkeyList();
+            AddLog("Hotkey for '" + HotkeyMap.DescOf(action) + "' is now " + HotkeyMap.ChordOf(action).Replace("+", " + ") + ".");
+        }
+
+        void ResetSelectedHotkey()
+        {
+            if (lvHotkeys == null || lvHotkeys.SelectedItems.Count == 0) { AddLog("Select a hotkey row first."); return; }
+            string action = lvHotkeys.SelectedItems[0].Tag as string;
+            if (action == null) return;
+            Store.Settings.Hotkeys.Remove(action);
+            Store.SaveSettings();
+            RegisterHotkeys();
+            RefreshHotkeyList();
+        }
+
+        // ---------------- Orbit window tools ----------------
+        void OrbitHideAll() { int n = OrbitWin.HideAll(); AddLog("Hid " + n + " Roblox window(s) (also off the taskbar). 'Show all' or 'Return to default' brings them back."); RefreshWindowList(); }
+        void OrbitShowAll() { int n = OrbitWin.ShowAll(); AddLog("Showed " + n + " Roblox window(s)."); RefreshWindowList(); }
+        void OrbitMinimizeAll() { int n = OrbitWin.MinimizeAll(); AddLog("Minimized " + n + " Roblox window(s)."); RefreshWindowList(); }
+        void OrbitMaximizeAll() { int n = OrbitWin.MaximizeAll(); AddLog("Maximized " + n + " Roblox window(s)."); RefreshWindowList(); }
+        void OrbitCascade() { int n = OrbitWin.Cascade(); AddLog("Cascaded " + n + " Roblox window(s)."); RefreshWindowList(); }
+
+        void OrbitRenderSaver()
+        {
+            int n = OrbitWin.RenderSaverOn();
+            AddLog(n == 0
+                ? "Render saver: no background window to shrink (the foreground client is left alone)."
+                : "Render saver ON for " + n + " background window(s): shrunk to " + Store.Settings.RenderSaverW + "x" + Store.Settings.RenderSaverH + " px, efficiency mode + idle priority. 'Return to default' undoes it.");
+            RefreshWindowList();
+        }
+
+        void OrbitRestore()
+        {
+            int n = OrbitWin.RestoreAll();
+            WindowLayout.RestoreBorders();
+            AddLog("Returned " + n + " window(s) to their original size, position, border and priority.");
+            RefreshWindowList();
+        }
+
+        void OrbitSetResolution()
+        {
+            int w = numResW != null ? (int)numResW.Value : Store.Settings.ResPresetW;
+            int h = numResH != null ? (int)numResH.Value : Store.Settings.ResPresetH;
+            Store.Settings.ResPresetW = w;
+            Store.Settings.ResPresetH = h;
+            Store.SaveSettings();
+            int n = OrbitWin.SetResolution(w, h, false);
+            AddLog("Set " + n + " Roblox window(s) to " + w + " x " + h + " px.");
+            RefreshWindowList();
+        }
+
+        void ToggleAntiAfk()
+        {
+            Store.Settings.AntiAfk = !Store.Settings.AntiAfk;
+            Store.SaveSettings();
+            lastAntiAfk = DateTime.Now;
+            if (chkAntiAfk != null) { bool was = loadingSettings; loadingSettings = true; chkAntiAfk.Checked = Store.Settings.AntiAfk; loadingSettings = was; }
+            AddLog(Store.Settings.AntiAfk ? "Anti-AFK ON." : "Anti-AFK OFF.");
+        }
+
         // ---------------- arranging ----------------
         void ArrangeNow()
         {
@@ -701,21 +825,40 @@ namespace RobloxMultiHub
         {
             UnregisterHotkeys();
             if (!Store.Settings.Layout.Hotkeys || !IsHandleCreated) return;
-            uint mod = Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT;
-            bool a = Native.RegisterHotKey(Handle, HK_ARRANGE, mod, 0x78);
-            bool b = Native.RegisterHotKey(Handle, HK_PREV, mod, 0x79);
-            bool c = Native.RegisterHotKey(Handle, HK_NEXT, mod, 0x7A);
+            Dictionary<int, uint[]> keys;
+            hkActions = HotkeyMap.Build(HK_BASE, out keys);
+            List<string> failed = new List<string>();
+            foreach (KeyValuePair<int, uint[]> kv in keys)
+            {
+                if (!Native.RegisterHotKey(Handle, kv.Key, kv.Value[0], kv.Value[1]))
+                    failed.Add(HotkeyMap.DescOf(hkActions[kv.Key][0]));
+            }
             hotkeysRegistered = true;
-            if (!a || !b || !c) AddLog("Some hotkeys could not be registered (another program already uses them).");
+            if (failed.Count > 0) AddLog("Some hotkeys are already used by another program: " + string.Join(", ", failed.ToArray()) + ". Rebind them on the Layout page.");
         }
 
         void UnregisterHotkeys()
         {
             if (!hotkeysRegistered || !IsHandleCreated) return;
-            Native.UnregisterHotKey(Handle, HK_ARRANGE);
-            Native.UnregisterHotKey(Handle, HK_PREV);
-            Native.UnregisterHotKey(Handle, HK_NEXT);
+            foreach (int id in hkActions.Keys) Native.UnregisterHotKey(Handle, id);
+            hkActions.Clear();
             hotkeysRegistered = false;
+        }
+
+        // Carries out a hotkey action (also called by the on-page buttons).
+        void RunHotkeyAction(string action)
+        {
+            switch (action)
+            {
+                case "arrange": ArrangeNow(); break;
+                case "focus_prev": FocusStep(-1); break;
+                case "focus_next": FocusStep(1); break;
+                case "hide_all": OrbitHideAll(); break;
+                case "show_all": OrbitShowAll(); break;
+                case "interact": RunAntiAfk(); break;
+                case "restore": OrbitRestore(); break;
+                case "toggle_afk": ToggleAntiAfk(); break;
+            }
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -731,9 +874,8 @@ namespace RobloxMultiHub
             if (m.Msg == Native.WM_HOTKEY)
             {
                 int id = m.WParam.ToInt32();
-                if (id == HK_ARRANGE) ArrangeNow();
-                else if (id == HK_PREV) FocusStep(-1);
-                else if (id == HK_NEXT) FocusStep(1);
+                string[] def;
+                if (hkActions.TryGetValue(id, out def)) RunHotkeyAction(def[0]);
             }
             if (m.Msg == 0x84) { ChromeHitTest(ref m); return; }   // borderless drag / resize
             if (m.Msg == 0xA3) { m.Result = IntPtr.Zero; return; } // WM_NCLBUTTONDBLCLK: no caption double-click maximize, so a quick drag-release-drag keeps working

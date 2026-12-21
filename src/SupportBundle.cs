@@ -5,7 +5,7 @@ using System.Management;
 using System.Text;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // One-click support bundle: everything a supporter needs to diagnose a setup, in one text file
     // (the spirit of Overwatch's crash reports - exhaustive, structured, self-describing).
@@ -16,7 +16,7 @@ namespace RobloxMultiHub
         public static string Create()
         {
             StringBuilder s = new StringBuilder();
-            Section(s, "ROBLOX MULTIHUB SUPPORT BUNDLE");
+            Section(s, "ORBIT SUPPORT BUNDLE");
             Line(s, "Created", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             Line(s, "App version", Application.ProductVersion);
             Line(s, "App path", Application.ExecutablePath);

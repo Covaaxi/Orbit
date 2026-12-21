@@ -5,7 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Accounts are always encrypted on disk:
     //   mode 'D' = Windows DPAPI (tied to your Windows user, no password to remember)
@@ -20,7 +20,7 @@ namespace RobloxMultiHub
         public static List<Account> Accounts = new List<Account>();
         public static string Password;            // null = DPAPI mode
         public static bool Loaded;                // never overwrite the file until it loaded successfully
-        static readonly byte[] Entropy = Encoding.UTF8.GetBytes("RobloxMultiHub.v1");
+        static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Orbit.v1");
 
         public static void Init() { Init(null); }
 
@@ -28,7 +28,7 @@ namespace RobloxMultiHub
         // an administrator's password) and must still use YOUR data folder.
         public static void Init(string dataDir)
         {
-            Dir = !string.IsNullOrEmpty(dataDir) ? dataDir : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RobloxMultiHub");
+            Dir = !string.IsNullOrEmpty(dataDir) ? dataDir : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Orbit");
             Directory.CreateDirectory(Dir);
             BackupDir = Path.Combine(Dir, "Backups");
             SettingsPath = Path.Combine(Dir, "settings.json");
@@ -57,6 +57,12 @@ namespace RobloxMultiHub
             if (Settings.Mem == null) Settings.Mem = new MemSettings();
             Settings.Mem.Threshold = Math.Max(30, Math.Min(98, Settings.Mem.Threshold));
             if (string.IsNullOrEmpty(Settings.AntiAfkAction)) Settings.AntiAfkAction = "Nudge";
+            if (Settings.Hotkeys == null) Settings.Hotkeys = new Dictionary<string, string>();
+            if (Settings.AntiAfkExclude == null) Settings.AntiAfkExclude = new List<string>();
+            if (Settings.FastFlagProfiles == null) Settings.FastFlagProfiles = new Dictionary<string, string>();
+            if (string.IsNullOrEmpty(Settings.AntiAfkCustomKey)) Settings.AntiAfkCustomKey = "space";
+            if (Settings.RenderSaverW < 1) Settings.RenderSaverW = 1;
+            if (Settings.RenderSaverH < 1) Settings.RenderSaverH = 1;
             if (Settings.StartupPreset == null) Settings.StartupPreset = "";
             if (!Settings.LaunchDefaultsV2)
             {

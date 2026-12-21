@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // ONE clock for every animation in the app, shared by everything: page slides, card moves,
     // footer buttons, ripples and the nav-highlight evolve. A WinForms Timer (WM_TIMER) is

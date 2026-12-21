@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Management;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Finds the REAL lowest reliable RAM cap for this PC by measuring hard page faults. A cap above
     // the floor keeps an idle client's pages resident (near-zero disk reads); below it, pages thrash

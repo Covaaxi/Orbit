@@ -1,6 +1,6 @@
 using System;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // Periodic account screenshot: every N minutes, if turned on, post ONE composite PNG of all
     // running Roblox windows to the webhook. OFF by default. Independent of the live "Log status"

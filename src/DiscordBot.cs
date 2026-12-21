@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // On-demand screenshots over a Discord BOT (opt-in, OFF by default). A webhook can only send, so a
     // command needs a bot: this watches ONE channel by polling the REST API (no gateway, no extra
@@ -56,7 +56,7 @@ namespace RobloxMultiHub
                 {
                     http.Timeout = TimeSpan.FromSeconds(15);
                     http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bot", token);
-                    http.DefaultRequestHeaders.UserAgent.ParseAdd("RobloxMultiHub (https://github.com/Roblox-MultiHub/Roblox-MultiHub, 1.0)");
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("Orbit (https://github.com/Covaaxi/Orbit, 1.0)");
                 }
                 catch (Exception) { }
                 cts = new CancellationTokenSource();

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
-namespace RobloxMultiHub
+namespace Orbit
 {
     // The live status embed ("Log status" in Settings): ONE message in the channel, edited in
     // place on every refresh, with a chart image of total CPU / RAM history attached.
