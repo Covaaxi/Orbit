@@ -2,6 +2,15 @@
 
 All notable changes to Orbit. Newest first. Versions link to their release.
 
+## [v1.4.8](https://github.com/Covaaxi/Orbit/releases/tag/v1.4.8)
+
+- **Rebranded to Orbit.** New name, logo, and a flat, professional dark theme built on a single accent colour. The old purple-to-cyan gradient on the Launch and Stop buttons is gone, replaced by clean solid fills.
+- **New: window tools.** Hide, show, minimize, maximize, or cascade every Roblox window at once; set a 1x1 render saver to cut GPU load; and apply resolution presets, all from one place with a one-click return to default.
+- **New: minimize to tray.** Tuck Orbit into the system tray and control your accounts from its tray menu.
+- **New: rebindable global hotkeys.** Every window action has a shortcut you can reassign, so you can arrange, focus, hide, or toggle anti-AFK without leaving your game.
+- **Richer anti-AFK.** Adds timing jitter, waits while you are typing, lets you exclude specific accounts, and supports a custom key.
+- **New: FastFlag profiles.** Save and switch between named sets of your own custom FastFlags.
+
 ## [v1.4.7](https://github.com/Covaaxi/Orbit/releases/tag/v1.4.7)
 
 - **Lower CPU use while idle.** The GPU usage meter used to keep a background sampler polling Windows' performance counters every few seconds for as long as MultiHub was open — even with no Roblox running — which showed up as steady CPU use when the app was just sitting in the tray. It now runs only while you actually have Roblox clients open and shuts down when the last one closes, so an idle MultiHub drops back to near-zero CPU. No change to the numbers shown while accounts are running.
