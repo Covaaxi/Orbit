@@ -804,4 +804,53 @@ namespace Orbit
             g.DrawImage(logo, new Rectangle(x, y, s, s));
         }
     }
+
+    // The Orbit brand mark, painted live so it tracks the theme accent: a tilted orbit ring with a
+    // bright leading arc, a solid planet and a cyan satellite. Transparent, so it sits on the header.
+    public class LogoMark : System.Windows.Forms.Control
+    {
+        public LogoMark()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            Size = new Size(38, 38);
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnPaint(System.Windows.Forms.PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            float s = Math.Min(Width, Height);
+            if (s < 4) return;
+            float cx = (Width - s) / 2f + s / 2f;
+            float cy = (Height - s) / 2f + s / 2f;
+            float rx = s * 0.40f, ry = s * 0.235f;
+            float stroke = Math.Max(1.5f, s * 0.05f);
+            Color accent = Theme.Accent, accentHi = Theme.AccentHi;
+            Color ring = Color.FromArgb(120, accent);
+            Color cyan = Color.FromArgb(0x22, 0xD3, 0xEE);
+            Color gap = Parent != null ? Parent.BackColor : Theme.Panel;
+
+            GraphicsState st = g.Save();
+            g.TranslateTransform(cx, cy);
+            g.RotateTransform(-24f);
+            RectangleF orbit = new RectangleF(-rx, -ry, rx * 2, ry * 2);
+            using (Pen dim = new Pen(ring, stroke)) { dim.StartCap = LineCap.Round; dim.EndCap = LineCap.Round; g.DrawEllipse(dim, orbit); }
+            using (Pen hi = new Pen(accentHi, stroke)) { hi.StartCap = LineCap.Round; hi.EndCap = LineCap.Round; g.DrawArc(hi, orbit, 150f, 120f); }
+            g.Restore(st);
+
+            float pr = s * 0.165f;
+            using (SolidBrush pb = new SolidBrush(accent)) g.FillEllipse(pb, cx - pr, cy - pr, pr * 2, pr * 2);
+
+            double ang = -24.0 * Math.PI / 180.0;
+            double t = -0.62;
+            float ex = (float)(rx * Math.Cos(t)), ey = (float)(ry * Math.Sin(t));
+            float sx = cx + (float)(ex * Math.Cos(ang) - ey * Math.Sin(ang));
+            float sy = cy + (float)(ex * Math.Sin(ang) + ey * Math.Cos(ang));
+            float satr = Math.Max(1.6f, s * 0.07f);
+            using (SolidBrush gb = new SolidBrush(gap)) g.FillEllipse(gb, sx - satr * 1.55f, sy - satr * 1.55f, satr * 3.1f, satr * 3.1f);
+            using (SolidBrush sb = new SolidBrush(cyan)) g.FillEllipse(sb, sx - satr, sy - satr, satr * 2, satr * 2);
+        }
+    }
 }

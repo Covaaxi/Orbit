@@ -169,12 +169,16 @@ namespace Orbit
             topBar.Tag = "card";
             topBar.Margin = Padding.Empty;
             topBarRef = topBar;
+            LogoMark logo = new LogoMark();
+            logo.Size = new Size(38, 38);
+            logo.Location = new Point(16, 13);
+            topBar.Controls.Add(logo);
             Label title = Ui.Lbl("Orbit", "title");
-            title.Location = new Point(18, 7);
+            title.Location = new Point(64, 7);
             topBar.Controls.Add(title);
             topTitleRef = title;
             Label sub = Ui.Lbl(Lang.T("The control room for Roblox"), "muted");
-            sub.Location = new Point(21, 43);
+            sub.Location = new Point(66, 43);
             topBar.Controls.Add(sub);
             topSubRef = sub;
 
