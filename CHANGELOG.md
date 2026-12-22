@@ -2,6 +2,13 @@
 
 All notable changes to Orbit. Newest first. Versions link to their release.
 
+## [v1.5.0](https://github.com/Covaaxi/Orbit/releases/tag/v1.5.0)
+
+- **New logo.** A redesigned app icon — a tilted orbit ring with a bright leading arc, a solid purple planet and a cyan satellite — that stays crisp down to taskbar size. The mark now also appears next to the title in the header.
+- **Cleaner window buttons.** The minimize and close buttons are a matched, borderless pair. Close turns red only when you hover it (no permanent red box), the way a modern title bar behaves.
+- **Multi-instance status pill.** The multi-instance status in the header is now a tinted pill with a coloured status dot and a short hint line, instead of loose coloured text.
+- **Nicer account list.** List rows have a little more breathing room, and the selected account now stands out clearly with a stronger outline and a left accent bar.
+
 ## [v1.4.9](https://github.com/Covaaxi/Orbit/releases/tag/v1.4.9)
 
 - **Removed the Discord invite and donation links.** The community Discord invite and the Buy Me a Coffee donation button/links are gone from the app (Settings, header icon, Rich Presence), the README, and the website. The Discord webhook, the Discord bot remote-control, and Rich Presence itself are unchanged.
