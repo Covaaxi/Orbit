@@ -19,7 +19,7 @@ namespace Orbit
         TableLayoutPanel root;
         SplitContainer split;
         Panel leftHost;
-        Label lblMulti;
+        StatusPill lblMulti;
         StatBlock statRun, statCpu, statRam;
         TextBox logBox;
         Panel pageHost;
@@ -192,10 +192,8 @@ namespace Orbit
             topBar.Controls.Add(statCpu);
             topBar.Controls.Add(statRam);
 
-            lblMulti = Ui.Lbl("", "muted");
-            lblMulti.AutoSize = false;
+            lblMulti = new StatusPill();
             lblMulti.Size = new Size(310, 44);
-            lblMulti.TextAlign = ContentAlignment.MiddleRight;
             lblMulti.Cursor = Cursors.Hand;
             lblMulti.Click += delegate { ShowPage("Settings"); };
             Ui.Tips.SetToolTip(lblMulti, "Click to open Settings. Multi-instance is what lets several Roblox windows run at the same time.");
@@ -249,11 +247,11 @@ namespace Orbit
             };
 
             // window buttons (borderless form): minimize + close, laid out by topBar.Resize above
-            btnWinMin = Ui.Btn("\u2014", 30, delegate { WindowState = FormWindowState.Minimized; }, "nav");
+            btnWinMin = Ui.Btn("\u2014", 30, delegate { WindowState = FormWindowState.Minimized; }, "winmin");
             btnWinMin.Height = 30;
             Ui.Tips.SetToolTip(btnWinMin, "Minimize");
             topBar.Controls.Add(btnWinMin);
-            btnWinClose = Ui.Btn("\u2715", 30, delegate { Close(); }, "danger");
+            btnWinClose = Ui.Btn("\u2715", 30, delegate { Close(); }, "winclose");
             btnWinClose.Height = 30;
             Ui.Tips.SetToolTip(btnWinClose, "Close Orbit");
             topBar.Controls.Add(btnWinClose);
@@ -874,25 +872,13 @@ namespace Orbit
         {
             string st = MultiInstance.State;
             if (!MultiInstance.Enabled)
-            {
-                lblMulti.Text = "Multi-instance: OFF  (only ONE Roblox window)\r\nClick here to turn it on in Settings.";
-                lblMulti.ForeColor = Theme.Warn;
-            }
+                lblMulti.SetState("OFF", "Only one Roblox window \u2014 click to enable.", Theme.Warn);
             else if (st == "Active")
-            {
-                lblMulti.Text = "Multi-instance: ACTIVE\r\nLaunch Roblox only from this app.";
-                lblMulti.ForeColor = Theme.Good;
-            }
+                lblMulti.SetState("ACTIVE", "Launch Roblox only from this app.", Theme.Good);
             else if (st == "Waiting")
-            {
-                lblMulti.Text = "Multi-instance: WAITING\r\nClose all Roblox, or restart your PC, then reopen.";
-                lblMulti.ForeColor = Theme.Warn;
-            }
+                lblMulti.SetState("WAITING", "Close all Roblox or restart your PC, then reopen.", Theme.Warn);
             else
-            {
-                lblMulti.Text = "Multi-instance: " + st + "\r\nTry restarting your PC, then reopen this app.";
-                lblMulti.ForeColor = Theme.Bad;
-            }
+                lblMulti.SetState(st, "Try restarting your PC, then reopen this app.", Theme.Bad);
         }
 
         string CpuText(double v)
@@ -1183,7 +1169,7 @@ namespace Orbit
             lv.HeaderStyle = ColumnHeaderStyle.None;     // no table header: every row draws its own, resizable layout
             lv.Tag = "rows";
             ImageList rowHeight = new ImageList();
-            rowHeight.ImageSize = new Size(1, 56);        // makes every row tall enough for the profile picture
+            rowHeight.ImageSize = new Size(1, 62);        // makes every row tall enough for the profile picture, with breathing room
             lv.SmallImageList = rowHeight;
             lv.Columns.Add("", 400);
             lv.AllowDrop = true;
@@ -1434,7 +1420,14 @@ namespace Orbit
             using (System.Drawing.Drawing2D.GraphicsPath path = Shapes.Round(row, 11))
             {
                 using (SolidBrush b = new SolidBrush(rowColor)) g.FillPath(b, path);
-                if (sel) using (Pen pen = new Pen(Theme.Accent)) g.DrawPath(pen, path);
+                if (sel)
+                {
+                    using (Pen pen = new Pen(Theme.Accent, 1.75f)) g.DrawPath(pen, path);
+                    // a short accent bar at the left edge - a clear, unmistakable selected marker
+                    Rectangle bar = new Rectangle(row.Left + 5, row.Top + 11, 3, row.Height - 22);
+                    using (System.Drawing.Drawing2D.GraphicsPath bp = Shapes.Round(bar, 1))
+                    using (SolidBrush bb = new SolidBrush(Theme.Accent)) g.FillPath(bb, bp);
+                }
             }
 
             int d = 36;

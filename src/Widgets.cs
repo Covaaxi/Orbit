@@ -159,6 +159,21 @@ namespace Orbit
                 if (Active) { fill = Theme.Accent; border = Theme.Accent; text = Color.White; }
                 else { fill = Theme.Panel2; border = hover ? Theme.Accent : Theme.Border; text = Theme.Text; }
             }
+            else if (Kind == "winmin")
+            {
+                // borderless title-bar button: muted glyph, a subtle neutral highlight on hover
+                fill = hover ? Theme.Panel2 : (Parent != null ? Parent.BackColor : Theme.Panel);
+                text = hover ? Theme.Text : Theme.Muted;
+                border = fill;
+            }
+            else if (Kind == "winclose")
+            {
+                // borderless, matched to the minimize button; only turns red on hover, the way a
+                // modern title bar's close button does - no permanent red outline box
+                fill = hover ? Theme.Bad : (Parent != null ? Parent.BackColor : Theme.Panel);
+                text = hover ? Color.White : Theme.Muted;
+                border = fill;
+            }
             else if (hover) fill = Tint.Shift(fill, Theme.Dark ? 14 : -10);
             if (pressed) fill = Tint.Shift(fill, -14);
             if (!Enabled) { text = Theme.Muted; fill = Theme.Panel; border = Theme.Border; }
@@ -851,6 +866,57 @@ namespace Orbit
             float satr = Math.Max(1.6f, s * 0.07f);
             using (SolidBrush gb = new SolidBrush(gap)) g.FillEllipse(gb, sx - satr * 1.55f, sy - satr * 1.55f, satr * 3.1f, satr * 3.1f);
             using (SolidBrush sb = new SolidBrush(cyan)) g.FillEllipse(sb, sx - satr, sy - satr, satr * 2, satr * 2);
+        }
+    }
+
+    // The multi-instance status in the header: a rounded, tinted pill with a status dot and label,
+    // and a muted hint line beneath it. Right-aligned; still drags the window and opens Settings.
+    public class StatusPill : System.Windows.Forms.Control
+    {
+        string label = "", hint = "";
+        Color accent = Theme.Good;
+
+        public StatusPill()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        }
+
+        public void SetState(string label, string hint, Color accent)
+        {
+            this.label = label; this.hint = hint; this.accent = accent; Invalidate();
+        }
+
+        protected override void OnPaint(System.Windows.Forms.PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Parent != null ? Parent.BackColor : Theme.Panel);
+            if (label.Length == 0) return;
+
+            string full = "Multi-instance: " + label;
+            Font lf = Theme.Bold;
+            Size ts = TextRenderer.MeasureText(full, lf, Size.Empty, TextFormatFlags.NoPadding);
+            int dot = 8, gap = 7, padX = 12, padY = 5;
+            int pillH = ts.Height + padY * 2;
+            int pillW = padX + dot + gap + ts.Width + padX;
+            int pillX = Width - pillW;
+            int pillY = 1;
+            Rectangle pill = new Rectangle(pillX, pillY, pillW - 1, pillH - 1);
+            using (GraphicsPath p = Shapes.Round(pill, pillH / 2))
+            {
+                using (SolidBrush b = new SolidBrush(Tint.Mix(Theme.Panel2, accent, 0.16f))) g.FillPath(b, p);
+                using (Pen pen = new Pen(Tint.Mix(Theme.Panel2, accent, 0.5f))) g.DrawPath(pen, p);
+            }
+            int cy = pillY + pillH / 2;
+            using (SolidBrush db = new SolidBrush(accent)) g.FillEllipse(db, pillX + padX, cy - dot / 2, dot, dot);
+            Rectangle tr = new Rectangle(pillX + padX + dot + gap, pillY, ts.Width + 6, pillH);
+            TextRenderer.DrawText(g, full, lf, tr, accent, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
+            if (hint.Length > 0)
+            {
+                Rectangle hr = new Rectangle(0, pillY + pillH + 3, Width, Height - (pillY + pillH + 3));
+                TextRenderer.DrawText(g, hint, Theme.Small, hr, Theme.Muted,
+                    TextFormatFlags.Right | TextFormatFlags.Top | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            }
         }
     }
 }
